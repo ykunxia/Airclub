@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.airclub.mapper.SyPointConfigMapper">
+
+    <parameterMap id="SyPointConfigDO" type="com.airclub.domain.SyPointConfigDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.SyPointConfigDO">
+        insert into sy_point_config(POINT_CONFIG_ID, POINT_CONFIG_ALIAS, POINT_CONFIG_VALUE, POINT_CONFIG_SORT, POINT_CONFIG_STATE,POINT_CLASS_ID,TENANT_ID,GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{pointConfigId}, #{pointConfigAlias}, #{pointConfigValue}, #{pointConfigSort}, #{pointConfigState},#{pointClassId},#{tenantId},#{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyPointConfigDO">
+        select count(1)
+        from sy_point_config
+        where 1 = 3 or (
+        POINT_CONFIG_STATE != '0XX'
+        <if test="pointConfigAlias !=null">
+            and POINT_CONFIG_ALIAS = #{pointConfigAlias}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update sy_point_config set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, POINT_CONFIG_STATE = '0XX'
+        where 1 = 3 or POINT_CONFIG_ID = #{pointConfigId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyPointConfigDO">
+        update sy_point_config set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="pointConfigAlias != null">
+            , POINT_CONFIG_ALIAS = #{pointConfigAlias}
+        </if>
+        <if test="pointConfigValue != null">
+            , POINT_CONFIG_VALUE = #{pointConfigValue}
+        </if>
+        <if test="pointConfigSort != null">
+            , POINT_CONFIG_SORT = #{pointConfigSort}
+        </if>
+        <if test="pointConfigState != null">
+            , POINT_CONFIG_STATE = #{pointConfigState}
+        </if>
+        <if test="pointClassId != null">
+            , POINT_CLASS_ID = #{pointClassId}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1=3 or POINT_CONFIG_ID = #{pointConfigId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyPointConfigDO" resultType="com.airclub.domain.SyPointConfigDO">
+        select
+            a.POINT_CONFIG_ID AS pointConfigId,
+            a.POINT_CONFIG_ALIAS AS pointConfigAlias,
+            a.POINT_CONFIG_VALUE AS pointConfigValue,
+            a.POINT_CONFIG_SORT AS pointConfigSort,
+            a.POINT_CLASS_ID AS pointClassId,
+            a.GMT_CREATED AS gmtCreated,
+            a.GMT_MODIFIED AS gmtModified,
+            a.VERSION AS version,
+            a.TENANT_ID AS tenantId,
+            b.POINT_CLASS_NAME AS pointClassName
+            from sy_point_config a
+            left join sy_point_class b on a.POINT_CLASS_ID = b.POINT_CLASS_ID
+        where 1 = 3 or a.POINT_CONFIG_ID = #{pointConfigId} and a.POINT_CONFIG_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_point_config
+        <where>
+            1 = 3 or (
+            TENANT_ID = #{tenantId}
+            and POINT_CONFIG_STATE != '0XX'
+            <if test="pointConfigAlias != null">
+                and POINT_CONFIG_ALIAS = #{pointConfigAlias}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyPointConfigList" parameterType="java.util.Map" resultType="com.airclub.domain.SyPointConfigDO">
+        select
+        a.POINT_CONFIG_ID AS pointConfigId,
+        a.POINT_CONFIG_ALIAS AS pointConfigAlias,
+        a.POINT_CONFIG_VALUE AS pointConfigValue,
+        a.POINT_CONFIG_SORT AS pointConfigSort,
+        a.POINT_CLASS_ID AS pointClassId,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        a.TENANT_ID AS tenantId,
+        b.POINT_CLASS_NAME AS pointClassName
+        from sy_point_config a
+        left join sy_point_class b on a.POINT_CLASS_ID = b.POINT_CLASS_ID
+        <where>
+            1 = 3 or (
+            a.TENANT_ID = #{tenantId}
+            and a.POINT_CONFIG_STATE != '0XX'
+            <if test="pointConfigAlias != null">
+                and a.POINT_CONFIG_ALIAS = #{pointConfigAlias}
+            </if>
+            <if test="pointClassId != null">
+                and a.POINT_CLASS_ID = #{pointClassId}
+            </if>
+            )
+        </where>
+        order by a.POINT_CONFIG_SORT ASC, a.POINT_CONFIG_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+
+</mapper>

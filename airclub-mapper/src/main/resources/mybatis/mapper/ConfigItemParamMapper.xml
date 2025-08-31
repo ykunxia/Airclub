@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.ConfigItemParamMapper">
+
+	<parameterMap id="ConfigItemParamDO" type="com.airclub.domain.ConfigItemParamDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.ConfigItemParamDO">
+		insert into config_item_param(PARAM_CODE, PARAM_NAME, PARAM_VALUE, DEFAULT_VALUE, COMMENTS, BIZ_MODULE_CODE, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{paramCode}, #{paramName}, #{paramValue}, #{defaultValue}, #{comments}, #{bizModuleCode},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.ConfigItemParamDO">
+		select count(1)
+		from config_item_param
+		where PARAM_CODE = #{paramCode}
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.String">
+		delete from config_item_param where 1 = 3 or PARAM_CODE = #{paramCode}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.ConfigItemParamDO">
+		update config_item_param set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="paramName != null">
+			, PARAM_NAME = #{paramName} 
+		</if>
+		<if test="paramValue != null">
+			, PARAM_VALUE = #{paramValue} 
+		</if>
+		<if test="defaultValue != null">
+			, DEFAULT_VALUE = #{defaultValue} 
+		</if>
+		<if test="comments != null">
+			, COMMENTS = #{comments} 
+		</if>
+		<if test="bizModuleCode != null">
+			, BIZ_MODULE_CODE = #{bizModuleCode} 
+		</if>
+		where 1 = 3
+		<if test="paramCode != null">
+			OR PARAM_CODE = #{paramCode}
+		</if>
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.ConfigItemParamDO" resultType="com.airclub.domain.ConfigItemParamDO">
+		select
+		PARAM_CODE AS paramCode,
+		PARAM_NAME AS paramName,
+		PARAM_VALUE AS paramValue,
+		DEFAULT_VALUE AS defaultValue,
+		COMMENTS AS comments,
+		BIZ_MODULE_CODE AS bizModuleCode,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from config_item_param
+		where 1 = 3
+		<if test="paramCode != null">
+			OR PARAM_CODE = #{paramCode}
+		</if>
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from config_item_param
+		<where>
+			<if test="paramCode != null">
+				PARAM_CODE = #{paramCode}
+			</if>
+			<if test="paramName != null">
+				PARAM_NAME = #{paramName}
+			</if>
+			<if test="paramValue != null">
+				and PARAM_VALUE = #{paramValue}
+			</if>
+			<if test="defaultValue != null">
+				and DEFAULT_VALUE = #{defaultValue}
+			</if>
+			<if test="comments != null">
+				and COMMENTS = #{comments}
+			</if>
+			<if test="bizModuleCode != null">
+				and BIZ_MODULE_CODE = #{bizModuleCode}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findConfigItemParamList" parameterType="java.util.Map" resultType="com.airclub.domain.ConfigItemParamDO">
+		select
+		PARAM_CODE AS paramCode,
+		PARAM_NAME AS paramName,
+		PARAM_VALUE AS paramValue,
+		DEFAULT_VALUE AS defaultValue,
+		COMMENTS AS comments,
+		BIZ_MODULE_CODE AS bizModuleCode,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from config_item_param
+		<where>
+			<if test="paramCode != null">
+				PARAM_CODE = #{paramCode}
+			</if>
+			<if test="paramName != null">
+				PARAM_NAME = #{paramName}
+			</if>
+			<if test="paramValue != null">
+				and PARAM_VALUE = #{paramValue} 
+			</if>
+			<if test="defaultValue != null">
+				and DEFAULT_VALUE = #{defaultValue} 
+			</if>
+			<if test="comments != null">
+				and COMMENTS = #{comments} 
+			</if>
+			<if test="bizModuleCode != null">
+				and BIZ_MODULE_CODE = #{bizModuleCode} 
+			</if>
+			)
+		</where>
+		order by GMT_CREATED desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

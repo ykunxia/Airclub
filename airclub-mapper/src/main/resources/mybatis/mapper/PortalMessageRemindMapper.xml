@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalMessageRemindMapper">
+    <parameterMap id="PortalMessageRemindDO" type="com.airclub.domain.PortalMessageRemindDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalMessageRemindDO">
+        insert into portal_message_remind(MESSAGE_ID,MESSAGE_FK_TYPE,MESSAGE_FK_ID,MESSAGE_FLAG,MESSAGE_TO_USER_ID,
+                                          MESSAGE_STATE,TENANT_ID,GMT_CREATED,GMT_MODIFIED,VERSION)
+        values (#{messageId},#{messageFkType},#{messageFkId},#{messageFlag},#{messageToUserId},
+                                            #{messageState},#{tenantId},NOW(),NULL,0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalMessageRemindDO">
+        select count(1)
+        from portal_message_remind
+        where 1 = 3 or (
+        MESSAGE_STATE != '0XX'
+        <if test="messageToUserId !=null">
+            and MESSAGE_TO_USER_ID = #{messageToUserId}
+        </if>
+        <if test="messageFkType !=null">
+            and MESSAGE_FK_TYPE = #{messageFkType}
+        </if>
+        <if test="messageFkId !=null">
+            and MESSAGE_FK_ID = #{messageFkId}
+        </if>
+        <if test="tenantId !=null">
+            and TENANT_ID= #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_message_remind set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, MESSAGE_STATE = '0XX'  where 1 = 3 or MESSAGE_ID = #{messageId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalMessageRemindDO">
+        update portal_message_remind set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="messageFkType !=null">
+            , MESSAGE_FK_TYPE=#{messageFkType}
+        </if>
+        <if test="messageFkId !=null">
+            , MESSAGE_FK_ID=#{messageFkId}
+        </if>
+        <if test="messageFlag !=null">
+            , MESSAGE_FLAG=#{messageFlag}
+        </if>
+        <if test="messageToUserId !=null">
+            , MESSAGE_TO_USER_ID=#{messageToUserId}
+        </if>
+        <if test="tenantId !=null">
+            , TENANT_ID= #{tenantId}
+        </if>
+        <if test="gmtCreated !=null">
+            , GMT_CREATED=#{gmtCreated}
+        </if>
+        <if test="gmtModified !=null">
+            , GMT_MODIFIED=#{gmtModified}
+        </if>
+        <if test="messageState !=null">
+            , MESSAGE_STATE=#{messageState}
+        </if>
+        where 1 = 3 or MESSAGE_ID = #{messageId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalMessageRemindDO" resultType="com.airclub.domain.PortalMessageRemindDO">
+        select
+            a.MESSAGE_ID as messageId,
+            a.MESSAGE_FK_TYPE as messageFkType,
+            a.MESSAGE_FK_ID as messageFkId,
+            a.MESSAGE_FLAG as messageFlag,
+            a.MESSAGE_TO_USER_ID as messageToUserId,
+            a.MESSAGE_STATE as messageState,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version
+        from portal_message_remind a
+        where 1 = 3 or a.MESSAGE_ID = #{messageId} and a.MESSAGE_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_message_remind a
+        <where>
+            1 = 3 or (
+            a.MESSAGE_STATE != '0XX'
+            <if test="messageToUserId !=null">
+                and a.MESSAGE_TO_USER_ID = #{messageToUserId}
+            </if>
+            <if test="messageFkType !=null">
+                and a.MESSAGE_FK_TYPE = #{messageFkType}
+            </if>
+            <if test="messageFkId !=null">
+                and a.MESSAGE_FK_ID = #{messageFkId}
+            </if>
+            <if test="messageFlag !=null">
+                and a.MESSAGE_FLAG = #{messageFlag}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+
+    </select>
+
+    <select id="findMessageRemindList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalMessageRemindDO">
+        select
+        a.MESSAGE_ID as messageId,
+        a.MESSAGE_FK_TYPE as messageFkType,
+        a.MESSAGE_FK_ID as messageFkId,
+        a.MESSAGE_FLAG as messageFlag,
+        a.MESSAGE_TO_USER_ID as messageToUserId,
+        a.MESSAGE_STATE as messageState,
+        a.TENANT_ID as tenantId,
+        a.GMT_CREATED as gmtCreated,
+        a.GMT_MODIFIED as gmtModified,
+        a.VERSION as version
+        from portal_message_remind a
+        <where>
+            1 = 3 or (
+            a.MESSAGE_STATE != '0XX'
+            <if test="messageToUserId !=null">
+                and a.MESSAGE_TO_USER_ID = #{messageToUserId}
+            </if>
+            <if test="messageFkType !=null">
+                and a.MESSAGE_FK_TYPE = #{messageFkType}
+            </if>
+            <if test="messageFlag !=null">
+                and a.MESSAGE_FLAG = #{messageFlag}
+            </if>
+            <if test="messageFkId !=null">
+                and a.MESSAGE_FK_ID = #{messageFkId}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+        order by a.MESSAGE_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

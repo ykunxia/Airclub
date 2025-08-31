@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalAdvertisingMapper">
+
+    <parameterMap id="PortalAdvertisingDO" type="com.airclub.domain.PortalAdvertisingDO" />
+
+    <insert id="add" parameterType="com.airclub.domain.PortalAdvertisingDO">
+        insert into portal_advertising(ADVERTISING_ID, ADVERTISING_TITLE, ADVERTISING_IMAGE, ADVERTISING_STATE, ADVERTISING_CONTENT, ADVERTISING_LINK, ADVERTISING_TYPE, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, TODAY_VISIT_TIME, LAST_VISIT_TIME, TOTAL_VISIT_TIME )
+        values (#{advertisingId}, #{advertisingTitle}, #{advertisingImage}, #{advertisingState}, #{advertisingContent}, #{advertisingLink}, #{advertisingType}, #{tenantId}, #{gmtCreated}, NULL, 0, 0, NULL, 0 )
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalAdvertisingDO">
+        select count(1)
+        from portal_advertising
+        where 1 = 3 or (
+        ADVERTISING_STATE != '0XX'
+        <if test="advertisingTitle != null">
+            and ADVERTISING_TITLE = #{advertisingTitle}
+        </if>
+        <if test="advertisingType != null">
+            and ADVERTISING_TYPE = #{advertisingType}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_advertising set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, ADVERTISING_STATE = '0XX' where 1 = 3 or ADVERTISING_ID = #{advertisingId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalAdvertisingDO">
+        update portal_advertising set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="advertisingTitle != null">
+            , ADVERTISING_TITLE = #{advertisingTitle}
+        </if>
+        <if test="advertisingState != null">
+            , ADVERTISING_STATE = #{advertisingState}
+        </if>
+        <if test="advertisingType != null">
+            , ADVERTISING_TYPE = #{advertisingType}
+        </if>
+        <if test="advertisingContent != null">
+            , ADVERTISING_CONTENT = #{advertisingContent}
+        </if>
+        <if test="advertisingImage != null">
+            , ADVERTISING_IMAGE = #{advertisingImage}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID= #{tenantId}
+        </if>
+        <if test="gmtCreated != null">
+            , GMT_CREATED = #{gmtCreated}
+        </if>
+        <if test="gmtModified != null">
+            , GMT_MODIFIED = #{gmtModified}
+        </if>
+        where 1 = 3 or ADVERTISING_ID = #{advertisingId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalAdvertisingDO" resultType="com.airclub.domain.PortalAdvertisingDO">
+        select
+            a.ADVERTISING_ID as advertisingId,
+            a.ADVERTISING_TITLE as advertisingTitle,
+            a.ADVERTISING_IMAGE as advertisingImage,
+            a.ADVERTISING_STATE as advertisingState,
+            a.ADVERTISING_CONTENT as advertisingContent,
+            a.ADVERTISING_LINK as advertisingLink,
+            a.ADVERTISING_TYPE as advertisingType,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.TODAY_VISIT_TIME as todayVisitTime,
+            a.LAST_VISIT_TIME as lastVisitTime,
+            a.TOTAL_VISIT_TIME as totalVisitTime
+        from portal_advertising a
+        where 1 = 3 or a.ADVERTISING_ID = #{advertisingId} and ADVERTISING_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_advertising a
+        <where>
+            1 = 3 or (
+            a.ADVERTISING_STATE != '0XX'
+            <if test="advertisingTitle != null">
+                and a.ADVERTISING_TITLE = #{advertisingTitle}
+            </if>
+            <if test="advertisingType != null">
+                and a.ADVERTISING_TYPE = #{advertisingType}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findPortalAdvertisingList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalAdvertisingDO">
+        select
+            a.ADVERTISING_ID as advertisingId,
+            a.ADVERTISING_TITLE as advertisingTitle,
+            a.ADVERTISING_IMAGE as advertisingImage,
+            a.ADVERTISING_STATE as advertisingState,
+            a.ADVERTISING_CONTENT as advertisingContent,
+            a.ADVERTISING_LINK as advertisingLink,
+            a.ADVERTISING_TYPE as advertisingType,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.TODAY_VISIT_TIME as todayVisitTime,
+            a.LAST_VISIT_TIME as lastVisitTime,
+            a.TOTAL_VISIT_TIME as totalVisitTime
+        from portal_advertising a
+        <where>
+            1 = 3 or (
+            a.ADVERTISING_STATE != '0XX'
+            <if test="advertisingTitle != null">
+                and a.ADVERTISING_TITLE = #{advertisingTitle}
+            </if>
+            <if test="advertisingType != null">
+                and a.ADVERTISING_TYPE = #{advertisingType}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+        order by a.ADVERTISING_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

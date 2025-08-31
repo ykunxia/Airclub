@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.CrStaffMapper">
+
+    <parameterMap id="CrStaffDO" type="com.airclub.domain.CrStaffDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.CrStaffDO">
+        insert into portal_staff(STAFF_ID,STAFF_NAME,STAFF_TEL,STAFF_SORT,STAFF_STATE,CLASS_ID,TENANT_ID,GMT_CREATED,GMT_MODIFIED,VERSION,GRADE_POINT,PERSONAL_HONOR,COLLEGE_EVALUATION,COMPREHENSIVE_ABILITY,COMPREHENSIVE_POINT,GRADUATE_INSTITUTIONS,POINT_TOTAL_VALUE)
+        values (#{staffId},#{staffName},#{staffTel},#{staffSort},#{staffState},#{classId},#{tenantId},#{gmtCreated},NULL,0,#{gradePoint},#{personalHonor},#{collegeEvaluation},#{comprehensiveAbility},#{comprehensivePoint},#{graduateInstitutions},#{pointTotalValue})
+    </insert>
+
+    <insert id="batchAdd" parameterType="java.util.List">
+        insert into portal_staff(STAFF_ID,STAFF_NAME,STAFF_TEL,STAFF_SORT,STAFF_STATE,CLASS_ID,TENANT_ID,GMT_CREATED,GMT_MODIFIED,VERSION,GRADE_POINT,PERSONAL_HONOR,COLLEGE_EVALUATION,COMPREHENSIVE_ABILITY,COMPREHENSIVE_POINT)
+        values
+        <foreach collection ="list" item="CrStaffDo" index= "index" separator =",">
+            (
+            #{CrStaffDo.staffId},#{CrStaffDo.staffName},#{CrStaffDo.staffTel},#{CrStaffDo.staffSort},#{CrStaffDo.staffState},#{CrStaffDo.classId},#{CrStaffDo.tenantId},#{CrStaffDo.gmtCreated},NULL,0,#{CrStaffDo.gradePoint}
+            ,#{CrStaffDo.personalHonor},#{CrStaffDo.collegeEvaluation},#{CrStaffDo.comprehensiveAbility},#{CrStaffDo.comprehensivePoint}
+            )
+        </foreach >
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.CrStaffDO">
+        select count(1)
+        from portal_staff
+        where 1 = 3 or (
+        STAFF_STATE != '0XX'
+        <if test="staffTel !=null">
+            and STAFF_TEL= #{staffTel}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_staff set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, STAFF_STATE = '0XX'  where 1 = 3 or STAFF_ID = #{staffId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.CrStaffDO">
+        update portal_staff set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="staffName !=null">
+            , STAFF_NAME=#{staffName}
+        </if>
+        <if test="staffState !=null">
+            , STAFF_STATE=#{staffState}
+        </if>
+        <if test="staffTel !=null">
+            , STAFF_TEL=#{staffTel}
+        </if>
+        <if test="staffSort !=null">
+            , STAFF_SORT=#{staffSort}
+        </if>
+        <if test="staffSex !=null">
+            , STAFF_SEX=#{staffSex}
+        </if>
+        <if test="classId !=null">
+            , CLASS_ID= #{classId}
+        </if>
+        <if test="tenantId !=null">
+            , TENANT_ID= #{tenantId}
+        </if>
+        <if test="gmtCreated !=null">
+            , GMT_CREATED=#{gmtCreated}
+        </if>
+        <if test="gmtModified !=null">
+            , GMT_MODIFIED=#{gmtModified}
+        </if>
+        <if test="staffBirthday !=null">
+            , STAFF_BIRTHDAY=#{staffBirthday}
+        </if>
+        <if test="nationality !=null">
+            , NATIONALITY=#{nationality}
+        </if>
+        <if test="height !=null">
+            , HEIGHT=#{height}
+        </if>
+        <if test="gradePoint !=null">
+            , GRADE_POINT = #{gradePoint}
+        </if>
+        <if test="personalHonor !=null">
+            , PERSONAL_HONOR = #{personalHonor}
+        </if>
+        <if test="collegeEvaluation !=null">
+            , COLLEGE_EVALUATION = #{collegeEvaluation}
+        </if>
+        <if test="politicsStatus !=null">
+            , POLITICS_STATUS=#{politicsStatus}
+        </if>
+        <if test="englishLevel !=null">
+            , ENGLISH_LEVEL=#{englishLevel}
+        </if>
+        <if test="nativePlace !=null">
+            , NATIVE_PLACE=#{nativePlace}
+        </if>
+        <if test="address !=null">
+            , ADDRESS=#{address}
+        </if>
+        <if test="email !=null">
+            , EMAIL=#{email}
+        </if>
+        <if test="electronicPhotos !=null">
+            , ELECTRONIC_PHOTOS=#{electronicPhotos}
+        </if>
+        <if test="comprehensiveAbility !=null">
+            , COMPREHENSIVE_ABILITY=#{comprehensiveAbility}
+        </if>
+        <if test="comprehensivePoint !=null">
+            , COMPREHENSIVE_POINT=#{comprehensivePoint}
+        </if>
+        <if test="graduateInstitutions !=null">
+            , GRADUATE_INSTITUTIONS=#{graduateInstitutions}
+        </if>
+        <if test="pointTotalValue !=null">
+            , POINT_TOTAL_VALUE=#{pointTotalValue}
+        </if>
+        where 1 = 3 or STAFF_ID = #{staffId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.CrStaffDO" resultType="com.airclub.domain.CrStaffDO">
+        select
+            a.STAFF_ID as staffId,
+            a.STAFF_NAME as staffName,
+            a.STAFF_STATE as staffState,
+            a.STAFF_SORT as staffSort,
+            a.STAFF_SEX as staffSex,
+            a.STAFF_TEL as staffTel,
+            a.CLASS_ID as classId,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.STAFF_BIRTHDAY as staffBirthday,
+            a.NATIONALITY as nationality,
+            a.HEIGHT as height,
+            a.POLITICS_STATUS as politicsStatus,
+            a.ENGLISH_LEVEL as englishLevel,
+            a.NATIVE_PLACE as nativePlace,
+            a.ADDRESS as address,
+            a.EMAIL as email,
+            a.ELECTRONIC_PHOTOS as electronicPhotos,
+            a.GRADE_POINT as gradePoint,
+            a.PERSONAL_HONOR as personalHonor,
+            a.COLLEGE_EVALUATION as collegeEvaluation,
+            a.COMPREHENSIVE_ABILITY as comprehensiveAbility,
+            a.COMPREHENSIVE_POINT as comprehensivePoint,
+            a.GRADUATE_INSTITUTIONS as graduateInstitutions,
+            a.POINT_TOTAL_VALUE as pointTotalValue,
+            c.EDUCATION as education,
+            c.CLASS_NAME as className,
+            d.PROFESSIONAL_NAME as professionalName,
+            e.TENANT_NAME as tenantName
+            from portal_staff a
+            left join cr_college_class_grades c on a.CLASS_ID = c.CLASS_ID
+            left join cr_colleg_professional d on c.PROFESSIONAL_ID = d.PROFESSIONAL_ID
+            left join portal_tenant e on a.TENANT_ID = e.TENANT_ID
+            where 1 = 3 or a.STAFF_ID = #{staffId} and a.STAFF_STATE != '0XX' and c.CLASS_STATE != '0XX'
+    </select>
+    <select id="findEntityNotClass" parameterType="com.airclub.domain.CrStaffDO" resultType="com.airclub.domain.CrStaffDO">
+        select
+            a.STAFF_ID as staffId,
+            a.STAFF_NAME as staffName,
+            a.STAFF_STATE as staffState,
+            a.STAFF_SORT as staffSort,
+            a.STAFF_SEX as staffSex,
+            a.STAFF_TEL as staffTel,
+            a.CLASS_ID as classId,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.STAFF_BIRTHDAY as staffBirthday,
+            a.NATIONALITY as nationality,
+            a.HEIGHT as height,
+            a.POLITICS_STATUS as politicsStatus,
+            a.ENGLISH_LEVEL as englishLevel,
+            a.NATIVE_PLACE as nativePlace,
+            a.ADDRESS as address,
+            a.EMAIL as email,
+            a.ELECTRONIC_PHOTOS as electronicPhotos,
+            a.GRADE_POINT as gradePoint,
+            a.PERSONAL_HONOR as personalHonor,
+            a.COLLEGE_EVALUATION as collegeEvaluation,
+            a.COMPREHENSIVE_ABILITY as comprehensiveAbility,
+            a.COMPREHENSIVE_POINT as comprehensivePoint,
+            a.GRADUATE_INSTITUTIONS as graduateInstitutions,
+            a.POINT_TOTAL_VALUE as pointTotalValue
+        from portal_staff a
+        where 1 = 3 or a.STAFF_ID = #{staffId} and a.STAFF_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_staff a
+        left join cr_college_class_grades c on a.CLASS_ID = c.CLASS_ID
+        left join cr_colleg_professional d on c.PROFESSIONAL_ID = d.PROFESSIONAL_ID
+        <where>
+            1 = 3 or (
+            a.STAFF_STATE != '0XX'
+            and c.CLASS_STATE != '0XX'
+            <if test="staffName !=null">
+                and a.STAFF_NAME = #{staffName}
+            </if>
+            <if test="classId !=null">
+                and CLASS_ID= #{classId}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="searchKeyWord !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+            </if>
+            <if test="searchKeyWordThree !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(d.PROFESSIONAL_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%'))
+            </if>
+            )
+        </where>
+
+    </select>
+
+    <select id="findCrStaffList" parameterType="java.util.Map" resultType="com.airclub.domain.CrStaffDO">
+        select
+        a.STAFF_ID as staffId,
+        a.STAFF_NAME as staffName,
+        a.STAFF_SEX as staffSex,
+        a.STAFF_STATE as staffState,
+        a.STAFF_SORT as staffSort,
+        a.STAFF_TEL as staffTel,
+        a.GRADE_POINT as gradePoint,
+        a.PERSONAL_HONOR as personalHonor,
+        a.COLLEGE_EVALUATION as collegeEvaluation,
+        a.ELECTRONIC_PHOTOS as electronicPhotos,
+        a.CLASS_ID as classId,
+        a.TENANT_ID as tenantId,
+        a.GMT_CREATED as gmtCreated,
+        a.GMT_MODIFIED as gmtModified,
+        a.VERSION as version,
+        a.COMPREHENSIVE_ABILITY as comprehensiveAbility,
+        a.COMPREHENSIVE_POINT as comprehensivePoint,
+        a.GRADUATE_INSTITUTIONS as graduateInstitutions,
+        a.POINT_TOTAL_VALUE as pointTotalValue,
+        c.CLASS_NAME as className,
+        d.PROFESSIONAL_NAME as professionalName
+        from portal_staff a
+        left join cr_college_class_grades c on a.CLASS_ID = c.CLASS_ID
+        left join cr_colleg_professional d on c.PROFESSIONAL_ID = d.PROFESSIONAL_ID
+        <where>
+            1 = 3 or (
+            a.STAFF_STATE != '0XX'
+            and c.CLASS_STATE != '0XX'
+            <if test="staffName !=null">
+                and a.STAFF_NAME = #{staffName}
+            </if>
+            <if test="classId !=null">
+                and CLASS_ID= #{classId}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="staffTel !=null">
+                and a.STAFF_TEL = #{staffTel}
+            </if>
+            <if test="searchKeyWord !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+            </if>
+            <if test="searchKeyWordThree !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(d.PROFESSIONAL_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%'))
+            </if>
+            <if test="staffTelList != null">
+                and a.STAFF_TEL in
+                <foreach item="staffTel" collection="staffTelList" separator="," open="(" close=")" index="">
+                    #{staffTel}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by a.COMPREHENSIVE_POINT desc , a.STAFF_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+    <select id="findCrStudentList" parameterType="java.util.Map" resultType="com.airclub.domain.CrStaffDO">
+        select
+        a.STAFF_ID as staffId,
+        a.STAFF_NAME as staffName,
+        a.STAFF_SEX as staffSex,
+        a.STAFF_STATE as staffState,
+        a.STAFF_SORT as staffSort,
+        a.STAFF_TEL as staffTel,
+        a.GRADE_POINT as gradePoint,
+        a.PERSONAL_HONOR as personalHonor,
+        a.COLLEGE_EVALUATION as collegeEvaluation,
+        a.ELECTRONIC_PHOTOS as electronicPhotos,
+        a.CLASS_ID as classId,
+        a.TENANT_ID as tenantId,
+        a.GMT_CREATED as gmtCreated,
+        a.GMT_MODIFIED as gmtModified,
+        a.VERSION as version,
+        a.COMPREHENSIVE_ABILITY as comprehensiveAbility,
+        a.COMPREHENSIVE_POINT as comprehensivePoint,
+        a.GRADUATE_INSTITUTIONS as graduateInstitutions,
+        c.CLASS_NAME as className,
+        d.PROFESSIONAL_NAME as professionalName
+        from portal_staff a
+        left join cr_college_class_grades c on a.CLASS_ID = c.CLASS_ID
+        left join cr_colleg_professional d on c.PROFESSIONAL_ID = d.PROFESSIONAL_ID
+        <where>
+            1 = 3 or (
+            a.STAFF_STATE != '0XX'
+            and c.CLASS_STATE != '0XX'
+            <if test="staffName !=null">
+                and a.STAFF_NAME = #{staffName}
+            </if>
+            <if test="classId !=null">
+                and CLASS_ID= #{classId}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="staffTel !=null">
+                and a.STAFF_TEL = #{staffTel}
+            </if>
+            <if test="searchKeyWord !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+            </if>
+            <if test="searchKeyWordThree !=null">
+                and (upper(a.STAFF_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(c.CLASS_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%')
+                or upper(d.PROFESSIONAL_NAME) like concat(concat('%', upper(#{searchKeyWordThree})),'%'))
+            </if>
+            <if test="staffTelList != null">
+                and a.STAFF_TEL in
+                <foreach item="staffTel" collection="staffTelList" separator="," open="(" close=")" index="">
+                    #{staffTel}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by a.STAFF_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

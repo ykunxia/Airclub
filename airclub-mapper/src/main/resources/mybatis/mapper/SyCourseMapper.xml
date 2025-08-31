@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyCourseMapper">
+
+	<parameterMap id="SyCourseDO" type="com.airclub.domain.SyCourseDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyCourseDO">
+		insert into sy_course(COURSE_ID, COURSE_NAME, COURSE_SORT, COURSE_LEVEL, COURSE_STATE, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, SCENE)
+		values(#{courseId}, #{courseName}, #{courseSort}, #{courseLevel}, #{courseState}, #{tenantId},#{gmtCreated}, NULL, 0, #{scene})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyCourseDO">
+		select count(1)
+		from sy_course
+		where 1 = 3 or (
+			COURSE_NAME = #{courseName} 
+			<if test="courseLevel != null">
+				and COURSE_LEVEL = #{courseLevel} 
+			</if>
+			<if test="courseState != null">
+				and COURSE_STATE = #{courseState} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+			<if test="scene != null">
+				and SCENE = #{scene}
+			</if>
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_course set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, COURSE_STATE = '0XX'  where 1 = 3 or COURSE_ID = #{courseId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyCourseDO">
+		update sy_course set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="courseName != null">
+			, COURSE_NAME = #{courseName} 
+		</if>
+		<if test="courseSort != null">
+			, COURSE_SORT = #{courseSort}
+		</if>
+		<if test="courseLevel != null">
+			, COURSE_LEVEL = #{courseLevel} 
+		</if>
+		<if test="courseState != null">
+			, COURSE_STATE = #{courseState} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="scene != null">
+			, SCENE = #{scene}
+		</if>
+		where 1=3 or COURSE_ID = #{courseId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyCourseDO" resultType="com.airclub.domain.SyCourseDO">
+		select
+		COURSE_ID AS courseId,
+		COURSE_NAME AS courseName,
+		COURSE_SORT AS courseSort,
+		COURSE_LEVEL AS courseLevel,
+		COURSE_STATE AS courseState,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		SCENE AS scene
+		from sy_course
+		where 1 = 3 or COURSE_ID = #{courseId} and COURSE_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_course
+		<where>
+			1 = 3 or (
+			COURSE_STATE != '0XX'
+			<if test="courseLevel != null">
+				and COURSE_LEVEL = #{courseLevel} 
+			</if>
+			<if test="courseName != null">
+				and COURSE_NAME = #{courseName}
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="scene != null">
+				and SCENE = #{scene}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyCourseList" parameterType="java.util.Map" resultType="com.airclub.domain.SyCourseDO">
+		select
+		COURSE_ID AS courseId,
+		COURSE_NAME AS courseName,
+		COURSE_SORT AS courseSort,
+		COURSE_LEVEL AS courseLevel,
+		COURSE_STATE AS courseState,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		SCENE AS scene
+		from sy_course
+		<where>
+			1 = 3 or (
+			COURSE_STATE != '0XX'
+			<if test="courseLevel != null">
+				and COURSE_LEVEL = #{courseLevel}
+			</if>
+			<if test="courseName != null">
+				and COURSE_NAME = #{courseName}
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId}
+			</if>
+			<if test="scene != null">
+				and SCENE = #{scene}
+			</if>
+			)
+		</where>
+		order by COURSE_SORT ASC, COURSE_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

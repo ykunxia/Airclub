@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalEnterpriseMapper">
+
+    <parameterMap id="PortalEnterpriseDO" type="com.airclub.domain.PortalEnterpriseDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalEnterpriseDO">
+        insert into portal_tenant_enterprise(ENTERPRISE_ID,ENTERPRISE_NAME,ENTERPRISE_ABBREVIATION,ENTERPRISE_INTRODUCTION,ENTERPRISE_STATE,ENTERPRISE_SORT,ROLE_ID,TENANT_ID,GMT_CREATED,GMT_MODIFIED,VERSION, ENTERPRISE_LOGO, ENTERPRISE_AREA)
+        values (#{enterpriseId},#{enterpriseName},#{enterpriseAbbreviation},#{enterpriseIntroduction},#{enterpriseState},#{enterpriseSort},#{roleId},#{tenantId},#{gmtCreated},NULL,0,#{enterpriseLogo}, #{enterpriseArea})
+    </insert>
+
+    <insert id="batchAdd" parameterType="java.util.List">
+        insert into portal_tenant_enterprise(ENTERPRISE_ID,ENTERPRISE_NAME,ENTERPRISE_INTRODUCTION,ENTERPRISE_STATE,ENTERPRISE_SORT,ROLE_ID,TENANT_ID,GMT_CREATED,GMT_MODIFIED,VERSION)
+        values
+        <foreach collection ="list" item="PortalEnterpriseDo" index= "index" separator =",">
+            (
+            #{PortalEnterpriseDo.enterpriseId},#{PortalEnterpriseDo.enterpriseName},#{PortalEnterpriseDo.enterpriseIntroduction},#{PortalEnterpriseDo.enterpriseState},#{PortalEnterpriseDo.enterpriseSort},#{PortalEnterpriseDo.roleId},#{PortalEnterpriseDo.tenantId},#{PortalEnterpriseDo.gmtCreated},NULL,0
+            )
+        </foreach >
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalEnterpriseDO">
+        select count(1)
+        from portal_tenant_enterprise
+        where 1 = 3 or (
+        ENTERPRISE_STATE != '0XX'
+        <if test="enterpriseName !=null">
+            and ENTERPRISE_NAME = #{enterpriseName}
+        </if>
+        <if test="tenantId !=null">
+            and TENANT_ID= #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_tenant_enterprise set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, ENTERPRISE_STATE = '0XX'  where 1 = 3 or ENTERPRISE_ID = #{enterpriseId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalEnterpriseDO">
+        update portal_tenant_enterprise set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="enterpriseName !=null">
+            , ENTERPRISE_NAME=#{enterpriseName}
+        </if>
+        <if test="enterpriseAbbreviation !=null">
+            , ENTERPRISE_ABBREVIATION=#{enterpriseAbbreviation}
+        </if>
+        <if test="enterpriseIntroduction !=null">
+            , ENTERPRISE_INTRODUCTION=#{enterpriseIntroduction}
+        </if>
+        <if test="enterpriseState !=null">
+            , ENTERPRISE_STATE=#{enterpriseState}
+        </if>
+        <if test="enterpriseSort != null">
+            , ENTERPRISE_SORT = #{enterpriseSort}
+        </if>
+        <if test="roleId !=null">
+            , ROLE_ID= #{roleId}
+        </if>
+        <if test="tenantId !=null">
+            , TENANT_ID= #{tenantId}
+        </if>
+        <if test="gmtCreated !=null">
+            , GMT_CREATED=#{gmtCreated}
+        </if>
+        <if test="gmtModified !=null">
+            , GMT_MODIFIED=#{gmtModified}
+        </if>
+        <if test="enterpriseLogo != null">
+            , ENTERPRISE_LOGO = #{enterpriseLogo}
+        </if>
+        <if test="enterpriseArea != null">
+            , ENTERPRISE_AREA = #{enterpriseArea}
+        </if>
+        where 1 = 3 or ENTERPRISE_ID = #{enterpriseId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalEnterpriseDO" resultType="com.airclub.domain.PortalEnterpriseDO">
+        select
+            a.ENTERPRISE_ID as enterpriseId,
+            a.ENTERPRISE_NAME as enterpriseName,
+            a.ENTERPRISE_ABBREVIATION as enterpriseAbbreviation,
+            a.ENTERPRISE_INTRODUCTION as enterpriseIntroduction,
+            a.ENTERPRISE_STATE as enterpriseState,
+            a.ENTERPRISE_SORT as enterpriseSort,
+            a.ROLE_ID as roleId,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.ENTERPRISE_LOGO as enterpriseLogo,
+            a.ENTERPRISE_AREA as enterpriseArea,
+            b.ROLE_NAME AS roleName
+        from portal_tenant_enterprise a
+        left join portal_role b on a.ROLE_ID = b.ROLE_ID
+        where 1 = 3 or a.ENTERPRISE_ID = #{enterpriseId} and a.ENTERPRISE_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_tenant_enterprise a
+        <where>
+            1 = 3 or (
+            a.ENTERPRISE_STATE != '0XX'
+            <if test="enterpriseId != null">
+                and a.ENTERPRISE_ID = #{enterpriseId}
+            </if>
+            <if test="enterpriseName !=null">
+                and a.ENTERPRISE_NAME = #{enterpriseName}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="searchKeyWord !=null">
+                and (upper(a.ENTERPRISE_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+            </if>
+            )
+        </where>
+
+    </select>
+
+    <select id="findPortalEnterpriseList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalEnterpriseDO">
+        select
+        a.ENTERPRISE_ID as enterpriseId,
+        a.ENTERPRISE_NAME as enterpriseName,
+        a.ENTERPRISE_ABBREVIATION as enterpriseAbbreviation,
+        a.ENTERPRISE_INTRODUCTION as enterpriseIntroduction,
+        a.ENTERPRISE_STATE as enterpriseState,
+        a.ENTERPRISE_SORT as enterpriseSort,
+        a.ROLE_ID as roleId,
+        a.TENANT_ID as tenantId,
+        a.GMT_CREATED as gmtCreated,
+        a.GMT_MODIFIED as gmtModified,
+        a.VERSION as version,
+        a.ENTERPRISE_LOGO as enterpriseLogo,
+        a.ENTERPRISE_AREA as enterpriseArea,
+        b.ROLE_NAME AS roleName
+        from portal_tenant_enterprise a
+        left join portal_role b on a.ROLE_ID = b.ROLE_ID
+        <where>
+            1 = 3 or (
+            a.ENTERPRISE_STATE != '0XX'
+            <if test="enterpriseName !=null">
+                and (a.ENTERPRISE_NAME = #{enterpriseName} or a.ENTERPRISE_ABBREVIATION = #{enterpriseName})
+            </if>
+            <if test="enterpriseId != null">
+                and a.ENTERPRISE_ID = #{enterpriseId}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="searchEnterprise !=null">
+                and (upper(a.ENTERPRISE_NAME) like concat(concat('%', upper(#{searchEnterprise})),'%'))
+            </if>
+            <if test="enterpriseNameList != null">
+                and a.ENTERPRISE_NAME in
+                <foreach item="enterpriseName" collection="enterpriseNameList" separator="," open="(" close=")" index="">
+                    #{enterpriseName}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by a.ENTERPRISE_SORT ASC, a.ENTERPRISE_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+
+</mapper>

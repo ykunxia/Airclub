@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalRoleMapper">
+    <parameterMap id="PortalRoleDO" type="com.airclub.domain.PortalRoleDO"/>
+
+
+    <update id="update" parameterType="com.airclub.domain.PortalRoleDO">
+        update portal_role
+        <trim prefix="set" suffixOverrides=",">
+            GMT_MODIFIED = now(), version = version + 1 ,ENTERPRISE_ID = #{enterpriseId}
+            <if test="roleName != null">
+                ,ROLE_NAME = #{roleName}
+            </if>
+            <if test="roleCode != null">
+                ,ROLE_CODE = #{roleCode}
+            </if>
+            <if test="roleSort != null">
+                ,ROLE_SORT = #{roleSort}
+            </if>
+            <if test="roleState != null">
+                ,ROLE_STATE = #{roleState}
+            </if>
+            <if test="roleLevel != null">
+                ,ROLE_LEVEL = #{roleLevel}
+            </if>
+            <if test="welcomePage != null">
+                ,WELCOME_PAGE = #{welcomePage}
+            </if>
+        </trim>
+        where 1=3
+        <if test="roleId != null">
+            or ROLE_ID = #{roleId}
+        </if>
+    </update>
+
+    <select id="checkRepeat" resultType="int" parameterType="java.util.Map" >
+        select count(1)
+        from portal_role
+        <where>
+            <if test="roleId != null">
+                and ROLE_ID = #{roleId}
+            </if>
+            <!--不区分大小写-模糊搜索-->
+            <if test="roleName != null">
+                and ROLE_NAME = #{roleName}
+            </if>
+            <if test="tenantId != null">
+                and TENANT_ID = #{tenantId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getPortalRoleCount" resultType="int" parameterType="java.util.Map" >
+        select count(1)
+        from portal_role
+        <where>
+            TENANT_ID = #{tenantId}
+            and ROLE_STATE != '0XX'
+            <!--不区分大小写-模糊搜索-->
+            <if test="roleName != null">
+                and upper(ROLE_NAME) like concat(concat('%', upper(#{roleName})),'%')
+            </if>
+            <if test="excludeRoleIdList != null">
+                and ROLE_ID not in
+                <foreach item="item" collection="excludeRoleIdList" separator="," open="(" close=")" index="">
+                    #{item, jdbcType=VARCHAR}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <select id="getPortalRoleList" resultType="com.airclub.domain.PortalRoleDO"
+            parameterType="java.util.Map" >
+        SELECT
+        a.ROLE_ID roleId,
+        a.ROLE_NAME roleName,
+        a.ROLE_SORT roleSort,
+        a.ROLE_STATE roleState,
+        a.ROLE_LEVEL roleLevel,
+        a.IS_ROOT isRoot,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        a.WELCOME_PAGE AS welcomePage,
+        a.ENTERPRISE_ID AS enterpriseId,
+        b.ENTERPRISE_NAME AS enterpriseName,
+        b.ENTERPRISE_ABBREVIATION AS enterpriseAbbreviation,
+        c.PAGE_NAME AS welcomePageName
+        from portal_role a
+        left join portal_tenant_enterprise b on a.ENTERPRISE_ID = b.ENTERPRISE_ID
+        left join portal_welcome_page c on a.WELCOME_PAGE = c.PAGE_COMPONENT_NAME
+        <where>
+            a.TENANT_ID = #{tenantId}
+            and a.ROLE_STATE != '0XX'
+            <!--不区分大小写-模糊搜索-->
+            <if test="roleName != null">
+                and upper(a.ROLE_NAME) like concat(concat('%', upper(#{roleName})),'%')
+            </if>
+            <if test="excludeRoleIdList != null">
+                and a.ROLE_ID not in
+                <foreach item="item" collection="excludeRoleIdList" separator="," open="(" close=")" index="">
+                    #{item, jdbcType=VARCHAR}
+                </foreach>
+            </if>
+
+        </where>
+        order by a.ROLE_SORT asc, a.ROLE_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyHarvestDiscussMapper">
+
+	<parameterMap id="SyHarvestDiscussDO" type="com.airclub.domain.SyHarvestDiscussDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyHarvestDiscussDO">
+		insert into sy_harvest_discuss(DISCUSS_ID, DISCUSS_CONTENT, HARVEST_ID, PARENT_DISCUSS_ID, DISCUSS_STATE, USER_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{discussId}, #{discussContent}, #{harvestId}, #{parentDiscussId}, #{discussState}, #{userId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyHarvestDiscussDO">
+		select count(1)
+		from sy_harvest_discuss
+		where 1 = 3 or (
+			DISCUSS_CONTENT = #{discussContent} 
+			<if test="harvestId != null">
+				and HARVEST_ID = #{harvestId} 
+			</if>
+			<if test="parentDiscussId != null">
+				and PARENT_DISCUSS_ID = #{parentDiscussId} 
+			</if>
+			<if test="discussState != null">
+				and DISCUSS_STATE = #{discussState} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_harvest_discuss set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, DISCUSS_STATE = '0XX'  where 1 = 3 or DISCUSS_ID = #{discussId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyHarvestDiscussDO">
+		update sy_harvest_discuss set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="discussContent != null">
+			, DISCUSS_CONTENT = #{discussContent} 
+		</if>
+		<if test="harvestId != null">
+			, HARVEST_ID = #{harvestId} 
+		</if>
+		<if test="parentDiscussId != null">
+			, PARENT_DISCUSS_ID = #{parentDiscussId} 
+		</if>
+		<if test="discussState != null">
+			, DISCUSS_STATE = #{discussState} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		where 1=3 or DISCUSS_ID = #{discussId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyHarvestDiscussDO" resultType="com.airclub.domain.SyHarvestDiscussDO">
+		select
+			A.DISCUSS_ID AS discussId,
+			A.DISCUSS_CONTENT AS discussContent,
+			A.HARVEST_ID AS harvestId,
+			A.PARENT_DISCUSS_ID AS parentDiscussId,
+			A.DISCUSS_STATE AS discussState,
+			A.USER_ID AS userId,
+			A.GMT_CREATED AS gmtCreated,
+			A.GMT_MODIFIED AS gmtModified,
+			A.VERSION AS version,
+			B.USER_NAME AS discussOperatorName,
+		    C.TENANT_ID AS tenantId
+		from sy_harvest_discuss  A
+		left join portal_user B on A.USER_ID = B.USER_ID
+	 	left join sy_harvest C on A.HARVEST_ID = C.HARVEST_ID
+		where 1 = 3 or A.DISCUSS_ID = #{discussId} and A.DISCUSS_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_harvest_discuss A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		<where>
+			1 = 3 or (
+			A.DISCUSS_STATE != '0XX'
+			<if test="harvestId != null">
+				and A.HARVEST_ID = #{harvestId}
+				and A.PARENT_DISCUSS_ID is null
+			</if>
+			<if test="parentDiscussId != null">
+				and A.PARENT_DISCUSS_ID = #{parentDiscussId}
+			</if>
+			<if test="discussContent != null">
+				and A.DISCUSS_CONTENT = #{discussContent}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyHarvestDiscussList" parameterType="java.util.Map" resultType="com.airclub.domain.SyHarvestDiscussDO">
+		select
+		A.DISCUSS_ID AS discussId,
+		A.DISCUSS_CONTENT AS discussContent,
+		A.HARVEST_ID AS harvestId,
+		A.PARENT_DISCUSS_ID AS parentDiscussId,
+		A.DISCUSS_STATE AS discussState,
+		A.USER_ID AS userId,
+		A.GMT_CREATED AS gmtCreated,
+		A.GMT_MODIFIED AS gmtModified,
+		A.VERSION AS version,
+		B.USER_NAME AS discussOperatorName,
+		C.TENANT_ID AS tenantId
+		from sy_harvest_discuss  A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		left join sy_harvest C on A.HARVEST_ID = C.HARVEST_ID
+		<where>
+			1 = 3 or (
+			A.DISCUSS_STATE != '0XX'
+			<if test="harvestId != null">
+				and A.HARVEST_ID = #{harvestId}
+				and A.PARENT_DISCUSS_ID is null
+			</if>
+			<if test="parentDiscussId != null">
+				and A.PARENT_DISCUSS_ID = #{parentDiscussId}
+			</if>
+			<if test="discussContent != null">
+				and A.DISCUSS_CONTENT = #{discussContent}
+			</if>
+			<if test="tenantId != null">
+				and C.TENANT_ID = #{tenantId}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="parentDiscussIdList != null and parentDiscussIdList.size > 0">
+				and A.PARENT_DISCUSS_ID in
+				<foreach item="parentDiscussId" collection="parentDiscussIdList" separator="," open="(" close=")" index="">
+					#{parentDiscussId}
+				</foreach>
+			</if>
+
+			)
+		</where>
+		order by A.DISCUSS_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

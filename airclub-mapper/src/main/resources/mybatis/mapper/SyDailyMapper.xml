@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyDailyMapper">
+
+	<parameterMap id="SyDailyDO" type="com.airclub.domain.SyDailyDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyDailyDO">
+		insert into sy_daily(DAILY_ID, DAILY_DATE, DAILY_STATE, FINISHED_WORK, UNFINISHED_WORK, REQUIRES_COORDINATION_WORK, WORK_PLAN, USER_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, AUDIT_SCORE, AUDIT_OPINION, AUDIT_OPERATOR, AUDIT_TIME) 
+		values(#{dailyId}, #{dailyDate}, #{dailyState}, #{finishedWork}, #{unfinishedWork}, #{requiresCoordinationWork}, #{workPlan}, #{userId}, #{tenantId},#{gmtCreated}, NULL, 0, #{auditScore}, #{auditOpinion}, #{auditOperator}, #{auditTime})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyDailyDO">
+		select count(1)
+		from sy_daily
+		where 1 = 3 or (
+			DAILY_DATE = #{dailyDate} 
+			<if test="dailyState != null">
+				and DAILY_STATE = #{dailyState} 
+			</if>
+			<if test="finishedWork != null">
+				and FINISHED_WORK = #{finishedWork} 
+			</if>
+			<if test="unfinishedWork != null">
+				and UNFINISHED_WORK = #{unfinishedWork} 
+			</if>
+			<if test="requiresCoordinationWork != null">
+				and REQUIRES_COORDINATION_WORK = #{requiresCoordinationWork} 
+			</if>
+			<if test="workPlan != null">
+				and WORK_PLAN = #{workPlan} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="auditScore != null">
+				and AUDIT_SCORE = #{auditScore} 
+			</if>
+			<if test="auditOpinion != null">
+				and AUDIT_OPINION = #{auditOpinion} 
+			</if>
+			<if test="auditOperator != null">
+				and AUDIT_OPERATOR = #{auditOperator} 
+			</if>
+			<if test="auditTime != null">
+				and AUDIT_TIME = #{auditTime} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_daily set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, DAILY_STATE = '0XX'  where 1 = 3 or DAILY_ID = #{dailyId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyDailyDO">
+		update sy_daily set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="dailyDate != null">
+			, DAILY_DATE = #{dailyDate} 
+		</if>
+		<if test="dailyState != null">
+			, DAILY_STATE = #{dailyState} 
+		</if>
+		<if test="finishedWork != null">
+			, FINISHED_WORK = #{finishedWork} 
+		</if>
+		<if test="unfinishedWork != null">
+			, UNFINISHED_WORK = #{unfinishedWork} 
+		</if>
+		<if test="requiresCoordinationWork != null">
+			, REQUIRES_COORDINATION_WORK = #{requiresCoordinationWork} 
+		</if>
+		<if test="workPlan != null">
+			, WORK_PLAN = #{workPlan} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="auditScore != null">
+			, AUDIT_SCORE = #{auditScore} 
+		</if>
+		<if test="auditOpinion != null">
+			, AUDIT_OPINION = #{auditOpinion} 
+		</if>
+		<if test="auditOperator != null">
+			, AUDIT_OPERATOR = #{auditOperator} 
+		</if>
+		<if test="auditTime != null">
+			, AUDIT_TIME = #{auditTime} 
+		</if>
+		where 1=3 or DAILY_ID = #{dailyId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyDailyDO" resultType="com.airclub.domain.SyDailyDO">
+		select
+		a.DAILY_ID AS dailyId,
+		a.DAILY_DATE AS dailyDate,
+		a.DAILY_STATE AS dailyState,
+		a.FINISHED_WORK AS finishedWork,
+		a.UNFINISHED_WORK AS unfinishedWork,
+		a.REQUIRES_COORDINATION_WORK AS requiresCoordinationWork,
+		a.WORK_PLAN AS workPlan,
+		a.USER_ID AS userId,
+		a.TENANT_ID AS tenantId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		a.AUDIT_SCORE AS auditScore,
+		a.AUDIT_OPINION AS auditOpinion,
+		a.AUDIT_OPERATOR AS auditOperator,
+		a.AUDIT_TIME AS auditTime,
+		b.USER_NAME AS userName
+		from sy_daily a
+		left join portal_user b on a.USER_ID = b.USER_ID
+		where 1 = 3 or a.DAILY_ID = #{dailyId} and a.DAILY_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_daily a
+		left join portal_user b on a.USER_ID = b.USER_ID
+		<where>
+			1 = 3 or (
+			a.DAILY_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and a.GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="dailyDate != null">
+				and a.DAILY_DATE = #{dailyDate}
+			</if>
+			<if test="finishedWork != null">
+				and a.FINISHED_WORK = #{finishedWork}
+			</if>
+			<if test="unfinishedWork != null">
+				and a.UNFINISHED_WORK = #{unfinishedWork}
+			</if>
+			<if test="requiresCoordinationWork != null">
+				and a.REQUIRES_COORDINATION_WORK = #{requiresCoordinationWork}
+			</if>
+			<if test="workPlan != null">
+				and a.WORK_PLAN = #{workPlan}
+			</if>
+			<if test="userId != null">
+				and a.USER_ID = #{userId}
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="auditScore != null">
+				and a.AUDIT_SCORE = #{auditScore}
+			</if>
+			<if test="auditOpinion != null">
+				and a.AUDIT_OPINION = #{auditOpinion}
+			</if>
+			<if test="auditOperator != null">
+				and a.AUDIT_OPERATOR = #{auditOperator}
+			</if>
+			<if test="auditTime != null">
+				and a.AUDIT_TIME = #{auditTime}
+			</if>
+			<if test="field == 'finishedWork'">
+				and a.FINISHED_WORK like "%"#{keyword}"%"
+			</if>
+			<if test="field == 'workPlan'">
+				and a.WORK_PLAN like "%"#{keyword}"%"
+			</if>
+			<if test="searchTime">
+				and a.GMT_CREATED like "%"#{searchTime}"%"
+			</if>
+
+			)
+		</where>
+	</select>
+
+	<select id="findSyDailyList" parameterType="java.util.Map" resultType="com.airclub.domain.SyDailyDO">
+		select
+		a.DAILY_ID AS dailyId,
+		a.DAILY_DATE AS dailyDate,
+		a.DAILY_STATE AS dailyState,
+		a.FINISHED_WORK AS finishedWork,
+		a.UNFINISHED_WORK AS unfinishedWork,
+		a.REQUIRES_COORDINATION_WORK AS requiresCoordinationWork,
+		a.WORK_PLAN AS workPlan,
+		a.USER_ID AS userId,
+		a.TENANT_ID AS tenantId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		a.AUDIT_SCORE AS auditScore,
+		a.AUDIT_OPINION AS auditOpinion,
+		a.AUDIT_OPERATOR AS auditOperator,
+		a.AUDIT_TIME AS auditTime,
+		b.USER_NAME AS userName
+		from sy_daily a
+		left join portal_user b on a.USER_ID = b.USER_ID
+		<where>
+			1 = 3 or (
+			a.DAILY_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and a.DAILY_DATE >= #{qryStartTime}
+			</if>
+			<if test="dailyDate != null">
+				and a.DAILY_DATE = #{dailyDate}
+			</if>
+			<if test="finishedWork != null">
+				and a.FINISHED_WORK = #{finishedWork}
+			</if>
+			<if test="unfinishedWork != null">
+				and a.UNFINISHED_WORK = #{unfinishedWork}
+			</if>
+			<if test="requiresCoordinationWork != null">
+				and a.REQUIRES_COORDINATION_WORK = #{requiresCoordinationWork}
+			</if>
+			<if test="workPlan != null">
+				and a.WORK_PLAN = #{workPlan}
+			</if>
+			<if test="userId != null">
+				and a.USER_ID = #{userId}
+			</if>
+			<if test="dailyState != null">
+				and a.DAILY_STATE = #{dailyState}
+			</if>
+			<if test="departmentId != null and departmentId != 0">
+				and exists (
+				SELECT AA.USER_ID
+				FROM portal_job_user AA
+				LEFT JOIN portal_job BB ON AA.JOB_ID = BB.JOB_ID
+				LEFT JOIN portal_department CC ON BB.DEPARTMENT_ID = CC.DEPARTMENT_ID
+				WHERE AA.JOB_USER_STATE != '0XX' AND BB.JOB_STATE != '0XX' AND CC.DEPARTMENT_STATE != '0XX'
+				AND CC.DEPARTMENT_ID = #{departmentId}
+				AND a.USER_ID = AA.USER_ID
+				)
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="auditScore != null">
+				and a.AUDIT_SCORE = #{auditScore}
+			</if>
+			<if test="auditOpinion != null">
+				and a.AUDIT_OPINION = #{auditOpinion}
+			</if>
+			<if test="auditOperator != null">
+				and a.AUDIT_OPERATOR = #{auditOperator}
+			</if>
+			<if test="auditTime != null">
+				and a.AUDIT_TIME = #{auditTime}
+			</if>
+			<if test="searchTime">
+				and a.GMT_CREATED like "%"#{searchTime}"%"
+			</if>
+			)
+		</where>
+		order by a.DAILY_DATE desc, a.DAILY_ID asc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+	<select id="findSyDailyListByKeyword" parameterType="java.util.Map" resultType="com.airclub.domain.SyDailyDO">
+		select
+			a.DAILY_ID AS dailyId,
+			a.DAILY_DATE AS dailyDate,
+			a.DAILY_STATE AS dailyState,
+			a.FINISHED_WORK AS finishedWork,
+			a.UNFINISHED_WORK AS unfinishedWork,
+			a.REQUIRES_COORDINATION_WORK AS requiresCoordinationWork,
+			a.WORK_PLAN AS workPlan,
+			a.USER_ID AS userId,
+			a.TENANT_ID AS tenantId,
+			a.GMT_CREATED AS gmtCreated,
+			a.GMT_MODIFIED AS gmtModified,
+			a.VERSION AS version,
+			a.AUDIT_SCORE AS auditScore,
+			a.AUDIT_OPINION AS auditOpinion,
+			a.AUDIT_OPERATOR AS auditOperator,
+			a.AUDIT_TIME AS auditTime,
+			b.USER_NAME AS userName
+		from sy_daily a
+		left join portal_user b on a.USER_ID = b.USER_ID
+		<where>
+			a.DAILY_STATE != '0XX'
+			<if test="field == 'finishedWork'">
+				and a.FINISHED_WORK like "%"#{keyword}"%"
+			</if>
+			<if test="field == 'workPlan'">
+				and a.WORK_PLAN like "%"#{keyword}"%"
+			</if>
+		</where>
+		order by a.DAILY_DATE desc, a.DAILY_ID asc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.CrStaffExtMapper" >
+
+    <parameterMap id="CrStaffExtDO" type="com.airclub.domain.CrStaffExtDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.CrStaffExtDO">
+        insert into portal_staff_ext(EXT_ID,EXT_TITLE,EXT_CONTENT,EXT_STATE,STAFF_ID,EXT_TYPE,GMT_CREATED,GMT_MODIFIED,VERSION)
+        values (#{extId},#{extTitle},#{extContent},#{extState},#{staffId},#{extType},NOW(),NULL,0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.CrStaffExtDO">
+        select count(1)
+        from portal_staff_ext
+        where 1 = 3 or (
+        EXT_STATE != '0XX'
+        and EXT_ID = #{extId}
+        <if test="staffId !=null">
+            and STAFF_ID= #{staffId}
+        </if>
+        )
+    </select>
+
+    <update id="update" parameterType="com.airclub.domain.CrStaffExtDO">
+        update portal_staff_ext set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="extTitle !=null">
+            , EXT_TITLE=#{extTitle}
+        </if>
+        <if test="extContent !=null">
+            , EXT_CONTENT=#{extContent}
+        </if>
+        where 1 = 3 or EXT_ID = #{ExtId}
+    </update>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        delete from portal_staff_ext where 1 = 3 or EXT_ID = #{ExtId}
+    </delete>
+
+    <delete id="delEntityByStaffId" parameterType="java.lang.Long">
+        delete from portal_staff_ext where 1 = 3 or STAFF_ID = #{staffId}
+    </delete>
+
+    <select id="findEntity" parameterType="com.airclub.domain.CrStaffExtDO" resultType="com.airclub.domain.CrStaffExtDO">
+        select
+        EXT_ID AS extId,
+        EXT_TITLE AS extTitle,
+        EXT_CONTENT AS extContent,
+        from portal_staff_ext
+        <where>
+            1 = 3 or (
+            EXT_ID = #{extId}
+            <if test="staffId != null">
+                and STAFF_ID = #{staffId}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_staff_ext
+        <where>
+            1 = 3 or (
+            STAFF_ID = #{staffId}
+            )
+        </where>
+    </select>
+
+    <select id="findCrStaffExtList" parameterType="java.util.Map" resultType="com.airclub.domain.CrStaffExtDO">
+        select
+        EXT_ID AS extId,
+        EXT_TITLE AS extTitle,
+        EXT_CONTENT AS extContent,
+        STAFF_ID AS staffId
+        from portal_staff_ext
+        <where>
+            1 = 3 or (
+            <choose>
+                <when test="staffId != null">
+                    STAFF_ID = #{staffId}
+                </when>
+                <when test="staffIdList != null">
+                    STAFF_ID in
+                    <foreach item="staffId" collection="staffIdList" separator="," open="(" close=")" index="">
+                        #{staffId}
+                    </foreach>
+                </when>
+            </choose>
+            )
+        </where>
+        order by EXT_ID asc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

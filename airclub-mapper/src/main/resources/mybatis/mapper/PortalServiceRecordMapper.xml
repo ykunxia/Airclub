@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalServiceRecordMapper">
+
+	<parameterMap id="PortalServiceRecordDO" type="com.airclub.domain.PortalServiceRecordDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalServiceRecordDO">
+		insert into portal_service_record(RECORD_ID, REQUEST_URL, REQUEST_METHOD, RESPONSE_FLAG, RESPONSE_DURATION, REQUEST_PARAMS, TENANT_ID, RECORD_STATE, GMT_CREATED, ERROR_DESCRIBE, SESSION_ID)
+		values(#{recordId}, #{requestUrl}, #{requestMethod}, #{responseFlag}, #{responseDuration}, #{requestParams}, #{tenantId}, #{recordState} ,#{gmtCreated}, #{errorDescribe}, #{sessionId})
+	</insert>
+
+
+</mapper>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyExamApplyMapper">
+
+    <parameterMap id="SyExamApplyDO" type="com.airclub.domain.SyExamApplyDO"/>
+    <insert id="add" parameterType="com.airclub.domain.SyExamApplyDO">
+        insert into sy_exam_apply(APPLY_ID, EXAM_ID, EXAM_COURSE, EXAM_PERSON_NAME, EXAM_PERSON_PHOTO, CONTACT_NBR, IDENTITY_CARD_NBR,BIRTH_ATE,REGISTRATION_NUMBER,
+                    EXAM_PERSON_EMAIL, INTERNAL_FLAG, APPLY_STATE, TENANT_ID, AUDIT_STATE, AUDIT_EXPLAIN, GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{applyId}, #{examId}, #{examCourse}, #{examPersonName}, #{examPersonPhoto}, #{contactNbr}, #{identityCardNbr}, #{birthAte}, #{registrationNumber},
+               #{examPersonEmail}, #{internalFlag}, #{applyState}, #{tenantId}, #{auditState}, #{auditExplain}, NOW(), NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyExamApplyDO">
+        select count(1)
+        from sy_exam_apply
+        where 1 = 3 or (
+        TENANT_ID = #{tenantId}
+        and APPLY_STATE != '0XX'
+        <if test="examCourse != null">
+            and EXAM_COURSE = #{examCourse}
+        </if>
+        <if test="contactNbr != null">
+            and CONTACT_NBR = #{contactNbr}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="com.airclub.domain.SyExamApplyDO">
+        update sy_exam_apply
+        set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, APPLY_STATE = '0XX'
+        where 1 = 3 or APPLY_ID = #{applyId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyExamApplyDO">
+        update sy_exam_apply set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="examPersonName != null">
+            , EXAM_PERSON_NAME = #{examPersonName}
+        </if>
+        <if test="examPersonPhoto != null">
+            , EXAM_PERSON_PHOTO = #{examPersonPhoto}
+        </if>
+        <if test="contactNbr != null">
+            , CONTACT_NBR = #{contactNbr}
+        </if>
+        <if test="identityCardNbr != null">
+            , IDENTITY_CARD_NBR = #{identityCardNbr}
+        </if>
+        <if test="birthAte != null">
+            , BIRTH_ATE = #{birthAte}
+        </if>
+        <if test="registrationNumber != null">
+            , REGISTRATION_NUMBER = #{registrationNumber}
+        </if>
+        <if test="examCourse != null">
+            , EXAM_COURSE = #{examCourse}
+        </if>
+        <if test="examPersonEmail != null">
+            , EXAM_PERSON_EMAIL = #{examPersonEmail}
+        </if>
+        <if test="applyState != null">
+            , APPLY_STATE = #{applyState}
+        </if>
+        <if test="auditState != null">
+            , AUDIT_STATE = #{auditState}
+        </if>
+        <if test="internalFlag != null">
+            , INTERNAL_FLAG = #{internalFlag}
+        </if>
+        <if test="examId != null">
+            , EXAM_ID = #{examId}
+        </if>
+        <if test="auditExplain != null">
+            , AUDIT_EXPLAIN = #{auditExplain}
+        </if>
+        where 1=3 or APPLY_ID = #{applyId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyExamApplyDO" resultType="com.airclub.domain.SyExamApplyDO">
+        select
+        a.APPLY_ID AS applyId,
+        a.EXAM_ID AS examId,
+        a.EXAM_COURSE AS examCourse,
+        a.EXAM_PERSON_NAME AS examPersonName,
+        a.EXAM_PERSON_PHOTO AS examPersonPhoto,
+        a.CONTACT_NBR AS contactNbr,
+        a.IDENTITY_CARD_NBR AS identityCardNbr,
+        a.BIRTH_ATE AS birthAte,
+        a.REGISTRATION_NUMBER AS registrationNumber,
+        a.EXAM_PERSON_EMAIL AS examPersonEmail,
+        a.INTERNAL_FLAG AS internalFlag,
+        a.APPLY_STATE AS applyState,
+        a.TENANT_ID AS tenantId,
+        a.AUDIT_STATE AS auditState,
+        a.AUDIT_EXPLAIN AS auditExplain,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        b.EXAM_DATE AS examDate,
+        b.EXAM_TIME AS examTime,
+        b.EXAM_REAMK AS examReamk
+        from sy_exam_apply a
+        left join sy_exam_config b on a.EXAM_ID = b.EXAM_ID
+        where 1 = 3 or a.APPLY_ID = #{applyId}
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_exam_apply
+        <where>
+            1 = 3 or (
+            TENANT_ID = #{tenantId}
+            and APPLY_STATE != '0XX'
+            <if test="examPersonName != null">
+                and EXAM_PERSON_NAME = #{examPersonName}
+            </if>
+            <if test="examId != null">
+                and EXAM_ID = #{examId}
+            </if>
+            <if test="contactNbr != null">
+                and CONTACT_NBR = #{contactNbr}
+            </if>
+            <if test="identityCardNbr != null">
+                and IDENTITY_CARD_NBR = #{identityCardNbr}
+            </if>
+            <if test="registrationNumber != null">
+                and REGISTRATION_NUMBER = #{registrationNumber}
+            </if>
+            <if test="examPersonEmail != null">
+                and EXAM_PERSON_EMAIL = #{examPersonEmail}
+            </if>
+            <if test="auditState != null">
+                and AUDIT_STATE = #{auditState}
+            </if>
+            <if test="tenantId != null">
+                and TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated != null">
+                and GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyExamApplyList" parameterType="java.util.Map" resultType="com.airclub.domain.SyExamApplyDO">
+        select
+        a.APPLY_ID AS applyId,
+        a.EXAM_ID AS examId,
+        a.EXAM_COURSE AS examCourse,
+        a.EXAM_PERSON_NAME AS examPersonName,
+        a.EXAM_PERSON_PHOTO AS examPersonPhoto,
+        a.CONTACT_NBR AS contactNbr,
+        a.IDENTITY_CARD_NBR AS identityCardNbr,
+        a.BIRTH_ATE AS birthAte,
+        a.REGISTRATION_NUMBER AS registrationNumber,
+        a.EXAM_PERSON_EMAIL AS examPersonEmail,
+        a.INTERNAL_FLAG AS internalFlag,
+        a.APPLY_STATE AS applyState,
+        a.TENANT_ID AS tenantId,
+        a.AUDIT_STATE AS auditState,
+        a.AUDIT_EXPLAIN AS auditExplain,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        b.EXAM_DATE AS examDate,
+        b.EXAM_TIME AS examTime,
+        b.EXAM_REAMK AS examReamk
+        from sy_exam_apply a
+        left join sy_exam_config b on a.EXAM_ID = b.EXAM_ID
+        <where>
+            1 = 3 or (
+            a.TENANT_ID = #{tenantId}
+            and a.APPLY_STATE != '0XX'
+            <if test="examPersonName != null">
+                and a.EXAM_PERSON_NAME = #{examPersonName}
+            </if>
+            <if test="examId != null">
+                and a.EXAM_ID = #{examId}
+            </if>
+            <if test="contactNbr != null">
+                and a.CONTACT_NBR = #{contactNbr}
+            </if>
+            <if test="identityCardNbr != null">
+                and a.IDENTITY_CARD_NBR = #{identityCardNbr}
+            </if>
+            <if test="registrationNumber != null">
+                and a.REGISTRATION_NUMBER = #{registrationNumber}
+            </if>
+            <if test="examPersonEmail != null">
+                and a.EXAM_PERSON_EMAIL = #{examPersonEmail}
+            </if>
+            <if test="auditState != null">
+                and a.AUDIT_STATE = #{auditState}
+            </if>
+            <if test="gmtCreated != null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+        order by a.APPLY_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

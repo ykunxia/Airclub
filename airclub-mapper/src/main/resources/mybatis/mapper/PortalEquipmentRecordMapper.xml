@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalEquipmentRecordMapper">
+
+	<parameterMap id="PortalEquipmentRecordDO" type="com.airclub.domain.PortalEquipmentRecordDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalEquipmentRecordDO">
+		insert into portal_equipment_record(RECORD_ID, EQUIPMENT_ID, EQUIPMENT_STATE, REMARK, PIC, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{recordId}, #{equipmentId}, #{equipmentState}, #{remark}, #{pic},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalEquipmentRecordDO">
+		select count(1)
+		from portal_equipment_record
+		where 1 = 3 or (
+			EQUIPMENT_ID = #{equipmentId} 
+			<if test="equipmentState != null">
+				and EQUIPMENT_STATE = #{equipmentState} 
+			</if>
+			<if test="remark != null">
+				and REMARK = #{remark} 
+			</if>
+			<if test="pic != null">
+				and PIC = #{pic} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_equipment_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, EQUIPMENT_STATE = '0XX'  where 1 = 3 or RECORD_ID = #{recordId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalEquipmentRecordDO">
+		update portal_equipment_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="equipmentId != null">
+			, EQUIPMENT_ID = #{equipmentId} 
+		</if>
+		<if test="equipmentState != null">
+			, EQUIPMENT_STATE = #{equipmentState} 
+		</if>
+		<if test="remark != null">
+			, REMARK = #{remark} 
+		</if>
+		<if test="pic != null">
+			, PIC = #{pic} 
+		</if>
+		where 1=3 or RECORD_ID = #{recordId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalEquipmentRecordDO" resultType="com.airclub.domain.PortalEquipmentRecordDO">
+		select
+		RECORD_ID AS recordId,
+		EQUIPMENT_ID AS equipmentId,
+		EQUIPMENT_STATE AS equipmentState,
+		REMARK AS remark,
+		PIC AS pic,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_equipment_record
+		where 1 = 3 or RECORD_ID = #{recordId} and EQUIPMENT_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_equipment_record
+		<where>
+			1 = 3 or (
+			EQUIPMENT_STATE != '0XX'
+			<if test="equipmentId != null">
+				and EQUIPMENT_ID = #{equipmentId}
+			</if>
+			<if test="equipmentState != null and equipmentState != 'all'">
+				and EQUIPMENT_STATE = #{equipmentState} 
+			</if>
+			<if test="remark != null">
+				and REMARK = #{remark} 
+			</if>
+			<if test="pic != null">
+				and PIC = #{pic} 
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalEquipmentRecordList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalEquipmentRecordDO">
+		select
+		RECORD_ID AS recordId,
+		EQUIPMENT_ID AS equipmentId,
+		EQUIPMENT_STATE AS equipmentState,
+		REMARK AS remark,
+		PIC AS pic,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_equipment_record
+		<where>
+			1 = 3 or (
+			EQUIPMENT_STATE != '0XX'
+			<if test="equipmentId != null">
+				and EQUIPMENT_ID = #{equipmentId}
+			</if>
+			<if test="equipmentState != null and equipmentState != 'all'">
+				and EQUIPMENT_STATE = #{equipmentState}
+			</if>
+			<if test="remark != null">
+				and REMARK = #{remark}
+			</if>
+			<if test="pic != null">
+				and PIC = #{pic}
+			</if>
+			)
+		</where>
+		order by RECORD_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

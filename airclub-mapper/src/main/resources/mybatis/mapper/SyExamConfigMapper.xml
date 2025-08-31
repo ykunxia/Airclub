@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.airclub.mapper.SyExamConfigMapper">
+
+    <parameterMap id="SyExamConfigDO" type="com.airclub.domain.SyExamConfigDO"/>
+    <insert id="add" parameterType="com.airclub.domain.SyExamConfigDO">
+        insert into sy_exam_config(EXAM_ID, EXAM_DATE, EXAM_TIME, EXAM_PEOPLES_LIMIT, EXAM_REAMK, EXAM_SORT, TENANT_ID,EXAM_STATE, GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{examId}, #{examDate}, #{examTime}, #{examPeoplesLimit}, #{examRemark}, #{examSort}, #{tenantId}, #{examState},
+                #{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyExamConfigDO">
+        select count(1)
+        from sy_exam_config
+        where 1 = 3 or (
+        TENANT_ID = #{tenantId}
+        and EXAM_STATE != '0XX'
+        <if test="examDate != null">
+            and EXAM_DATE = #{examDate}
+        </if>
+        <if test="examTime != null">
+            and EXAM_TIME = #{examTime}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="com.airclub.domain.SyExamConfigDO">
+        update sy_exam_config
+        set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, EXAM_STATE = '0XX'
+        where 1 = 3 or EXAM_ID = #{examId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyExamConfigDO">
+        update sy_exam_config set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="examDate != null">
+            , EXAM_DATE = #{examDate}
+        </if>
+        <if test="examTime != null">
+            , EXAM_TIME = #{examTime}
+        </if>
+        <if test="examPeoplesLimit != null">
+            , EXAM_PEOPLES_LIMIT = #{examPeoplesLimit}
+        </if>
+        <if test="examRemark != null">
+            , EXAM_REAMK = #{examRemark}
+        </if>
+        <if test="examSort != null">
+            , EXAM_SORT = #{examSort}
+        </if>
+        <if test="examState != null">
+            , EXAM_STATE = #{examState}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1=3 or EXAM_ID = #{examId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyExamConfigDO" resultType="com.airclub.domain.SyExamConfigDO">
+        select
+        a.EXAM_ID AS examId,
+        a.EXAM_DATE AS examDate,
+        a.EXAM_TIME AS examTime,
+        a.EXAM_PEOPLES_LIMIT AS examPeoplesLimit,
+        a.EXAM_REAMK AS examRemark,
+        a.EXAM_SORT AS examSort,
+        a.EXAM_STATE AS examState,
+        a.TENANT_ID AS tenantId,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version
+        from sy_exam_config a
+        where 1 = 3 or a.EXAM_ID = #{examId} and a.EXAM_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_exam_config
+        <where>
+            1 = 3 or (
+            TENANT_ID = #{tenantId}
+            and EXAM_STATE != '0XX'
+            <if test="examDate != null">
+                and EXAM_DATE = #{examDate}
+            </if>
+            <if test="examTime != null">
+                and EXAM_TIME = #{examTime}
+            </if>
+            <if test="examSort != null">
+                and EXAM_SORT = #{examSort}
+            </if>
+            <if test="tenantId != null">
+                and TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated != null">
+                and GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyExamConfigList" parameterType="java.util.Map" resultType="com.airclub.domain.SyExamConfigDO">
+        select
+        a.EXAM_ID AS examId,
+        a.EXAM_DATE AS examDate,
+        a.EXAM_TIME AS examTime,
+        a.EXAM_PEOPLES_LIMIT AS examPeoplesLimit,
+        a.EXAM_REAMK AS examRemark,
+        a.EXAM_SORT AS examSort,
+        a.EXAM_STATE AS examState,
+        a.TENANT_ID AS tenantId,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version
+        from sy_exam_config a
+        <where>
+            1 = 3 or (
+            a.TENANT_ID = #{tenantId}
+            and a.EXAM_STATE != '0XX'
+            <if test="examDate != null">
+                and a.EXAM_DATE = #{examDate}
+            </if>
+            <if test="searchDate != null">
+                and a.EXAM_DATE > #{searchDate}
+            </if>
+            <if test="examTime != null">
+                and a.EXAM_TIME = #{examTime}
+            </if>
+            <if test="examSort != null">
+                and a.EXAM_SORT = #{examSort}
+            </if>
+            <if test="tenantId != null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated != null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+        order by a.EXAM_SORT asc ,a.EXAM_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

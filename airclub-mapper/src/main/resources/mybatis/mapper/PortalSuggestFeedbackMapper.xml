@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalSuggestFeedbackMapper">
+
+	<parameterMap id="PortalSuggestFeedbackDO" type="com.airclub.domain.PortalSuggestFeedbackDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalSuggestFeedbackDO">
+		insert into portal_suggest_feedback(FEEDBACK_ID, FEEDBACK_CONTENT, FEEDBACK_STATE, TENANT_ID, USER_ID, REPLY, REPLY_USER_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{feedbackId}, #{feedbackContent}, #{feedbackState}, #{tenantId}, #{userId}, #{reply}, #{replyUserId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalSuggestFeedbackDO">
+		select count(1)
+		from portal_suggest_feedback
+		where 1 = 3 or (
+			FEEDBACK_CONTENT = #{feedbackContent} 
+			<if test="feedbackState != null">
+				and FEEDBACK_STATE = #{feedbackState} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="reply != null">
+				and REPLY = #{reply} 
+			</if>
+			<if test="replyUserId != null">
+				and REPLY_USER_ID = #{replyUserId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_suggest_feedback set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, FEEDBACK_STATE = '0XX'
+		where 1 = 3 or FEEDBACK_ID = #{feedbackId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalSuggestFeedbackDO">
+		update portal_suggest_feedback set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="feedbackContent != null">
+			, FEEDBACK_CONTENT = #{feedbackContent} 
+		</if>
+		<if test="feedbackState != null">
+			, FEEDBACK_STATE = #{feedbackState} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="reply != null">
+			, REPLY = #{reply} 
+		</if>
+		<if test="replyUserId != null">
+			, REPLY_USER_ID = #{replyUserId} 
+		</if>
+		where 1=3 or FEEDBACK_ID = #{feedbackId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalSuggestFeedbackDO" resultType="com.airclub.domain.PortalSuggestFeedbackDO">
+		select
+		FEEDBACK_ID AS feedbackId,
+		FEEDBACK_CONTENT AS feedbackContent,
+		FEEDBACK_STATE AS feedbackState,
+		TENANT_ID AS tenantId,
+		USER_ID AS userId,
+		REPLY AS reply,
+		REPLY_USER_ID AS replyUserId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_suggest_feedback
+		where 1 = 3 or FEEDBACK_ID = #{feedbackId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_suggest_feedback
+		<where>
+			1 = 3 or (
+			TENANT_ID = #{tenantId}
+			AND FEEDBACK_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="feedbackState != null">
+				and FEEDBACK_STATE = #{feedbackState}
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId}
+			</if>
+			<if test="reply != null">
+				and REPLY = #{reply}
+			</if>
+			<if test="replyUserId != null">
+				and REPLY_USER_ID = #{replyUserId}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalSuggestFeedbackList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalSuggestFeedbackDO">
+		select
+		FEEDBACK_ID AS feedbackId,
+		FEEDBACK_CONTENT AS feedbackContent,
+		FEEDBACK_STATE AS feedbackState,
+		TENANT_ID AS tenantId,
+		USER_ID AS userId,
+		REPLY AS reply,
+		REPLY_USER_ID AS replyUserId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_suggest_feedback
+		<where>
+			1 = 3 or (
+			TENANT_ID = #{tenantId}
+			AND FEEDBACK_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="feedbackState != null">
+				and FEEDBACK_STATE = #{feedbackState} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="reply != null">
+				and REPLY = #{reply} 
+			</if>
+			<if test="replyUserId != null">
+				and REPLY_USER_ID = #{replyUserId} 
+			</if>
+			)
+		</where>
+		order by FEEDBACK_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

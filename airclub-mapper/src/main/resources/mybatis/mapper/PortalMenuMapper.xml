@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalMenuMapper">
+    <parameterMap id="PortalMenuDO" type="com.airclub.domain.PortalMenuDO"/>
+
+    <select id="checkRepeat" resultType="int" parameterType="java.util.Map" >
+        select count(1)
+        from portal_menu
+        <where>
+            <if test="menuCode != null">
+                AND upper(MENU_CODE) = upper(#{menuCode})
+            </if>
+            <if test="menuName != null">
+                AND MENU_NAME =#{menuName}
+            </if>
+            <if test="menuParentId != null">
+                AND MENU_PARENT_ID =#{menuParentId}
+            </if>
+            <if test="menuClass != null">
+                AND MENU_CLASS = #{menuClass}
+            </if>
+            AND MENU_STATE != '0XX'
+        </where>
+    </select>
+
+    <update id="updateMenu" parameterType="com.airclub.domain.PortalRoleDO">
+        update portal_menu
+        <trim prefix="set" suffixOverrides=",">
+            GMT_MODIFIED = now(), version = version + 1
+            <if test="menuCode != null">
+                ,MENU_CODE = #{menuCode}
+            </if>
+            <if test="menuName != null">
+                ,MENU_NAME = #{menuName}
+            </if>
+            <if test="menuType != null">
+                ,MENU_TYPE = #{menuType}
+            </if>
+            <if test="menuUrl != null">
+                ,MENU_URL = #{menuUrl}
+            </if>
+            <if test="menuIcon != null">
+                ,MENU_ICON = #{menuIcon}
+            </if>
+            <if test="menuSort != null">
+                ,MENU_SORT = #{menuSort}
+            </if>
+            <if test="menuClass != null">
+                ,MENU_CLASS = #{menuClass}
+            </if>
+            <if test="menuDisplay != null">
+                ,MENU_DISPLAY = #{menuDisplay}
+            </if>
+        </trim>
+        where 1=3
+        <if test="menuId != null">
+            or MENU_ID = #{menuId}
+        </if>
+    </update>
+
+    <delete id="batchDeleteMenu" parameterType="java.util.List">
+        delete from portal_menu
+        where MENU_ID in
+        <foreach collection="menuIdList" item="menuId"  index="index" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
+    <select id="getPortalMenuCount" resultType="int" parameterType="java.util.Map" >
+        select count(1)
+        from portal_menu
+        <where>
+            MENU_STATE != '0XX'
+            <!--不区分大小写-模糊搜索-->
+            <if test="searchKeyWord != null">
+                and upper(MENU_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+            </if>
+            <!--根据菜单父级标识查询菜单-->
+            <if test="menuParentId != null">
+                and MENU_PARENT_ID = #{menuParentId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getPortalMenuList" resultType="com.airclub.domain.PortalMenuDO"
+            parameterType="java.util.Map" >
+        SELECT MENU_ID menuId,
+        MENU_NAME menuName,
+        MENU_CODE menuCode,
+        MENU_TYPE menuType,
+        MENU_URL menuUrl,
+        MENU_ICON menuIcon,
+        MENU_LIGHTED_ICON menuLightedIcon,
+        MENU_SORT menuSort,
+        MENU_PARENT_ID menuParentId,
+        GMT_CREATED gmtCreated,
+        GMT_MODIFIED gmtModified,
+        VERSION version,
+        MENU_CLASS menuClass,
+        MENU_DISPLAY menuDisplay
+        from portal_menu
+        <where>
+            MENU_STATE != '0XX'
+            <!--不区分大小写-模糊搜索-->
+            <if test="searchKeyWord != null">
+                and upper(MENU_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+            </if>
+            <!--根据菜单父级标识查询菜单-->
+            <if test="menuParentId != null">
+                and MENU_PARENT_ID = #{menuParentId}
+            </if>
+            <if test="menuTypeList != null">
+                and MENU_TYPE in
+                <foreach item="item" collection="menuTypeList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="menuIdList != null">
+                and MENU_ID in
+                <foreach item="item" collection="menuIdList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+            <!--根据菜单分类来查-->
+            <if test="menuClass != null">
+                and MENU_CLASS = #{menuClass}
+            </if>
+        </where>
+        order by MENU_SORT asc, MENU_ID asc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+    <select id="getPortalMenuListByTop2MenuId" resultType="com.airclub.domain.PortalMenuDO"
+            parameterType="java.util.Map" >
+        SELECT A.MENU_ID menuId,
+        A.MENU_NAME menuName,
+        A.MENU_CODE menuCode,
+        A.MENU_TYPE menuType,
+        A.MENU_URL menuUrl,
+        A.MENU_ICON menuIcon,
+        A.MENU_SORT menuSort,
+        A.MENU_PARENT_ID menuParentId,
+        B.MENU_SORT AS parentMenuSort,
+        A.GMT_CREATED gmtCreated,
+        A.GMT_MODIFIED gmtModified,
+        A.VERSION version
+        FROM portal_menu A
+        LEFT JOIN portal_menu B ON A.MENU_PARENT_ID = B.MENU_ID
+        <where>
+            A.MENU_STATE != '0XX' AND B.MENU_STATE != '0XX'
+            <!--根据菜单父级标识查询菜单-->
+            <if test="menuParentId != null">
+                AND B.MENU_PARENT_ID = #{menuParentId}
+            </if>
+        </where>
+        ORDER BY A.MENU_SORT ASC, A.MENU_ID ASC
+    </select>
+
+</mapper>

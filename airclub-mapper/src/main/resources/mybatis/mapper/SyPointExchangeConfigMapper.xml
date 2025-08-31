@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyPointExchangeConfigMapper">
+
+    <parameterMap id="SyPointExchangeConfigDO" type="com.airclub.domain.SyPointExchangeConfigDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.SyPointExchangeConfigDO">
+        insert into sy_point_exchange_config(EXCHANGE_CONFIG_ID, EXCHANGE_GOODS_NAME, EXCHANGE_GOODS_IMAGE, EXCHANGE_POINT_VALUE, EXCHANGE_GOODS_SORT,EXCHANGE_CONFIG_STATE,TENANT_ID,GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{exchangeConfigId}, #{exchangeGoodsName}, #{exchangeGoodsImage}, #{exchangePointValue}, #{exchangeGoodsSort},#{exchangeConfigState},#{tenantId},#{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyPointExchangeConfigDO">
+        select count(1)
+        from sy_point_exchange_config
+        where 1 = 3 or (
+        EXCHANGE_CONFIG_STATE != '0XX'
+        <if test="exchangeGoodsName !=null">
+            and EXCHANGE_GOODS_NAME = #{exchangeGoodsName}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update sy_point_exchange_config set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, EXCHANGE_CONFIG_STATE = '0XX'
+        where 1 = 3 or EXCHANGE_CONFIG_ID = #{exchangeConfigId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyPointExchangeConfigDO">
+        update sy_point_exchange_config set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="exchangeGoodsName != null">
+            , EXCHANGE_GOODS_NAME = #{exchangeGoodsName}
+        </if>
+        <if test="exchangeGoodsImage != null">
+            , EXCHANGE_GOODS_IMAGE = #{exchangeGoodsImage}
+        </if>
+        <if test="exchangePointValue != null">
+            , EXCHANGE_POINT_VALUE = #{exchangePointValue}
+        </if>
+        <if test="exchangeGoodsSort != null">
+            , EXCHANGE_GOODS_SORT = #{exchangeGoodsSort}
+        </if>
+        <if test="exchangeConfigState != null">
+            , EXCHANGE_CONFIG_STATE = #{exchangeConfigState}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1=3 or EXCHANGE_CONFIG_ID = #{exchangeConfigId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyPointExchangeConfigDO" resultType="com.airclub.domain.SyPointExchangeConfigDO">
+        select
+            EXCHANGE_CONFIG_ID AS exchangeConfigId,
+            EXCHANGE_GOODS_NAME AS exchangeGoodsName,
+            EXCHANGE_GOODS_IMAGE AS exchangeGoodsImage,
+            EXCHANGE_POINT_VALUE AS exchangePointValue,
+            EXCHANGE_GOODS_SORT AS exchangeGoodsSort,
+            GMT_CREATED AS gmtCreated,
+            GMT_MODIFIED AS gmtModified,
+            VERSION AS version,
+            TENANT_ID AS tenantId
+        from sy_point_exchange_config
+        where 1 = 3 or EXCHANGE_CONFIG_ID = #{exchangeConfigId} and EXCHANGE_CONFIG_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_point_exchange_config
+        <where>
+            1 = 3 or (
+            TENANT_ID = #{tenantId}
+            and EXCHANGE_CONFIG_STATE != '0XX'
+            <if test="exchangeGoodsName != null">
+                and EXCHANGE_GOODS_NAME = #{exchangeGoodsName}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyPointExchangeConfigList" parameterType="java.util.Map" resultType="com.airclub.domain.SyPointExchangeConfigDO">
+        select
+        EXCHANGE_CONFIG_ID AS exchangeConfigId,
+        EXCHANGE_GOODS_NAME AS exchangeGoodsName,
+        EXCHANGE_GOODS_IMAGE AS exchangeGoodsImage,
+        EXCHANGE_POINT_VALUE AS exchangePointValue,
+        EXCHANGE_GOODS_SORT AS exchangeGoodsSort,
+        GMT_CREATED AS gmtCreated,
+        GMT_MODIFIED AS gmtModified,
+        VERSION AS version,
+        TENANT_ID AS tenantId
+        from sy_point_exchange_config
+        <where>
+            1 = 3 or (
+            TENANT_ID = #{tenantId}
+            and EXCHANGE_CONFIG_STATE != '0XX'
+            <if test="exchangeGoodsName != null">
+                and EXCHANGE_GOODS_NAME = #{exchangeGoodsName}
+            </if>
+            )
+        </where>
+        order by EXCHANGE_GOODS_SORT ASC, EXCHANGE_CONFIG_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

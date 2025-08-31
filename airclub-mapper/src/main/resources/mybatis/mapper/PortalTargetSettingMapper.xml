@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalTargetSettingMapper">
+
+	<parameterMap id="PortalTargetSettingDO" type="com.airclub.domain.PortalTargetSettingDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalTargetSettingDO">
+		insert into portal_target_setting(TARGET_ID, TARGET_TYPE, TARGET_OBJECT, TARGET_OBJECT_FORMAT, TARGET_VALUE, TARGET_FLAG, TENANT_ID, USER_ID, TARGET_STATE, GMT_CREATED, GMT_MODIFIED, VERSION, DATE_BEGIN, DATE_END)
+		values(#{targetId}, #{targetType}, #{targetObject}, #{targetObjectFormat}, #{targetValue}, #{targetFlag}, #{tenantId}, #{userId}, #{targetState},#{gmtCreated}, NULL, 0, #{dateBegin}, #{dateEnd})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalTargetSettingDO">
+		select count(1)
+		from portal_target_setting
+		where 1 = 3 or (
+			TARGET_TYPE = #{targetType} 
+			<if test="targetObjectFormat != null">
+				and TARGET_OBJECT_FORMAT = #{targetObjectFormat}
+			</if>
+			<if test="targetFlag != null">
+				and TARGET_FLAG = #{targetFlag}
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="targetState != null">
+				and TARGET_STATE = #{targetState}
+			</if>
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_target_setting set TARGET_STATE = '0XX' where 1 = 3 or TARGET_ID = #{targetId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalTargetSettingDO">
+		update portal_target_setting set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="targetType != null">
+			, TARGET_TYPE = #{targetType} 
+		</if>
+		<if test="targetObject != null">
+			, TARGET_OBJECT = #{targetObject} 
+		</if>
+		<if test="targetObjectFormat != null">
+			, TARGET_OBJECT_FORMAT = #{targetObjectFormat}
+		</if>
+		<if test="targetValue != null">
+			, TARGET_VALUE = #{targetValue} 
+		</if>
+		<if test="targetFlag != null">
+			, TARGET_FLAG = #{targetFlag}
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="targetState != null">
+			, TARGET_STATE = #{targetState} 
+		</if>
+		<if test="dateBegin != null">
+			, DATE_BEGIN = #{dateBegin}
+		</if>
+		<if test="dateEnd != null">
+			, DATE_END = #{dateEnd}
+		</if>
+		where 1=3 or TARGET_ID = #{targetId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalTargetSettingDO" resultType="com.airclub.domain.PortalTargetSettingDO">
+		select
+		TARGET_ID AS targetId,
+		TARGET_TYPE AS targetType,
+		TARGET_OBJECT AS targetObject,
+		TARGET_OBJECT_FORMAT AS targetObjectFormat,
+		TARGET_VALUE AS targetValue,
+		TARGET_FLAG AS targetFlag,
+		TENANT_ID AS tenantId,
+		USER_ID AS userId,
+		TARGET_STATE AS targetState,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		DATE_BEGIN AS dateBegin,
+		DATE_END AS dateEnd
+		from portal_target_setting
+		where TARGET_STATE != '0XX' AND TARGET_ID = #{targetId}
+
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_target_setting
+		<where>
+			1 = 3 or (
+			TARGET_STATE != '0XX'
+			<if test="targetType != null">
+				and TARGET_TYPE = #{targetType}
+			</if>
+			<if test="targetObject != null">
+				and TARGET_OBJECT = #{targetObject} 
+			</if>
+			<if test="targetObjectFormat != null">
+				and TARGET_OBJECT_FORMAT = #{targetObjectFormat}
+			</if>
+			<if test="targetValue != null">
+				and TARGET_VALUE = #{targetValue} 
+			</if>
+			<if test="targetFlag != null">
+				and TARGET_FLAG = #{targetFlag}
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<choose>
+				<when test="userId != null">
+					and USER_ID = #{userId}
+				</when>
+				<otherwise>
+					and USER_ID is null
+				</otherwise>
+			</choose>
+			<if test="targetState != null">
+				and TARGET_STATE = #{targetState} 
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalTargetSettingList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalTargetSettingDO">
+		select
+		TARGET_ID AS targetId,
+		TARGET_TYPE AS targetType,
+		TARGET_OBJECT AS targetObject,
+		TARGET_OBJECT_FORMAT AS targetObjectFormat,
+		TARGET_VALUE AS targetValue,
+		TARGET_FLAG AS targetFlag,
+		TENANT_ID AS tenantId,
+		USER_ID AS userId,
+		TARGET_STATE AS targetState,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		DATE_BEGIN AS dateBegin,
+		DATE_END AS dateEnd
+		from portal_target_setting
+		<where>
+			1 = 3 or (
+			TARGET_STATE != '0XX'
+			<if test="targetType != null">
+				and TARGET_TYPE = #{targetType}
+			</if>
+			<if test="targetObject != null">
+				and TARGET_OBJECT = #{targetObject} 
+			</if>
+			<if test="targetObjectFormat != null">
+				and TARGET_OBJECT_FORMAT = #{targetObjectFormat}
+			</if>
+			<if test="targetValue != null">
+				and TARGET_VALUE = #{targetValue} 
+			</if>
+			<if test="targetFlag != null">
+				and TARGET_FLAG = #{targetFlag}
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="targetObjectFormatBeginKey != null">
+				and TARGET_OBJECT_FORMAT like concat(#{targetObjectFormatBeginKey},'%')
+			</if>
+			<choose>
+				<when test="userId != null">
+					and USER_ID = #{userId}
+				</when>
+				<when test="manageUser != null and manageUser == 'Y'.toString()">
+					and USER_ID is not null
+				</when>
+				<otherwise>
+					and USER_ID is null
+				</otherwise>
+			</choose>
+			<if test="targetState != null">
+				and TARGET_STATE = #{targetState} 
+			</if>
+			)
+		</where>
+		order by TARGET_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

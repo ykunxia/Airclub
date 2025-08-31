@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalUserMapper">
+    <parameterMap id="PortalUserDO" type="com.airclub.domain.PortalUserDO"/>
+
+    <insert id="batchAdd" parameterType="java.util.List">
+        insert into portal_user(USER_ID,USER_CODE,USER_NAME,USER_PWD,USER_NBR,USER_EMAIL,USER_STATE,ROLE_ID,TENANT_ID,TODAY_LOGIN_TIMES,LOGIN_TIMES,LOGIN_SESSION_ID,LAST_LOGIN_TIME,
+        LAST_LOGOUT_TIME,LAST_LOGIN_IP,GMT_CREATED,GMT_MODIFIED,VERSION,STAFF_ID,ENTERPRISE_ID)
+        values
+        <foreach collection ="list" item="PortalUserDO" index= "index" separator =",">
+            (
+            #{PortalUserDO.userId},#{PortalUserDO.userCode},#{PortalUserDO.userName},#{PortalUserDO.userPwd},#{PortalUserDO.userNbr},#{PortalUserDO.userEmail},#{PortalUserDO.userState}
+            ,#{PortalUserDO.roleId},#{PortalUserDO.tenantId},#{PortalUserDO.todayLoginTimes},#{PortalUserDO.loginTimes},#{PortalUserDO.loginSessionId},#{PortalUserDO.lastLoginTime},#{PortalUserDO.lastLogoutTime},
+             #{PortalUserDO.lastLoginIp},#{PortalUserDO.gmtCreated},NULL ,0,#{PortalUserDO.staffId},#{PortalUserDO.enterpriseId}
+            )
+        </foreach >
+    </insert>
+
+    <update id="update" parameterType="com.airclub.domain.PortalUserDO">
+        update portal_user set version = version + 1
+        <if test="gmtModified != null">
+            ,GMT_MODIFIED = #{gmtModified}
+        </if>
+        <if test="gmtLastModifyPwd != null">
+            ,GMT_LAST_MODIFY_PWD = #{gmtLastModifyPwd}
+        </if>
+        <if test="userName != null">
+            ,USER_NAME = #{userName}
+        </if>
+        <if test="userCode != null">
+            ,USER_CODE = #{userCode}
+        </if>
+        <if test="userPwd != null">
+            ,USER_PWD = #{userPwd}
+        </if>
+        <if test="userNbr != null">
+            ,USER_NBR = #{userNbr}
+        </if>
+        <if test="userEmail != null">
+            ,USER_EMAIL = #{userEmail}
+        </if>
+        <if test="userState != null">
+            ,USER_STATE = #{userState}
+        </if>
+        <if test="roleId != null">
+            ,ROLE_ID = #{roleId}
+        </if>
+        <if test="loginTimes != null">
+            ,LOGIN_TIMES = #{loginTimes}
+        </if>
+        <if test="loginSessionId != null">
+            ,LOGIN_SESSION_ID = #{loginSessionId}
+        </if>
+        <if test="lastLoginTime != null">
+            ,LAST_LOGIN_TIME = #{lastLoginTime}
+        </if>
+        <if test="lastLogoutTime != null">
+            ,LAST_LOGOUT_TIME = #{lastLogoutTime}
+        </if>
+        <if test="lastLoginIp != null">
+            ,LAST_LOGIN_IP = #{lastLoginIp}
+        </if>
+        <if test="userPhoto != null">
+            ,USER_PHOTO = #{userPhoto}
+        </if>
+        <if test="staffId != null">
+            ,STAFF_ID = #{staffId}
+        </if>
+        where 1=3
+        <if test="userId != null">
+            or user_id = #{userId}
+        </if>
+    </update>
+
+    <update id="loginInfoUpdate" parameterType="com.airclub.domain.PortalUserDO">
+        update portal_user set GMT_MODIFIED = now()
+        <if test="loginTimes != null">
+            ,LOGIN_TIMES = #{loginTimes}
+        </if>
+        <if test="todayLoginTimes != null">
+            ,TODAY_LOGIN_TIMES = #{todayLoginTimes}
+        </if>
+        <if test="loginSessionId != null">
+            ,LOGIN_SESSION_ID = #{loginSessionId}
+        </if>
+        <if test="lastLoginTime != null">
+            ,LAST_LOGIN_TIME = #{lastLoginTime}
+        </if>
+        ,LAST_LOGOUT_TIME = #{lastLogoutTime}
+        <if test="lastLoginIp != null">
+            ,LAST_LOGIN_IP = #{lastLoginIp}
+        </if>
+        where 1=3
+        <if test="userId != null">
+            or user_id = #{userId}
+        </if>
+    </update>
+
+    <select id="getObj" resultType="java.util.Map" parameterType="java.util.Map" >
+        select
+        USER_ID userId,USER_NAME userName,USER_CODE userCode,version, USER_PHOTO userPhoto, STAFF_ID staffId
+        from portal_user
+        <where>
+            1=3
+            <if test="userId != null">
+                or user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <select id="userLogin" resultType="com.airclub.domain.PortalUserDO" parameterType="com.airclub.domain.PortalUserDO" >
+        select
+        A.USER_ID AS userId,
+        A.USER_CODE AS userCode,
+        A.USER_NAME AS userName,
+        A.USER_PWD AS userPwd,
+        A.USER_NBR AS userNbr,
+        A.USER_EMAIL AS userEmail,
+        A.USER_STATE AS userState,
+        A.ROLE_ID AS roleId,
+        A.TENANT_ID AS tenantId,
+        A.GMT_CREATED AS gmtCreated,
+        A.GMT_MODIFIED AS gmtModified,
+        A.VERSION AS version,
+        A.TODAY_LOGIN_TIMES AS todayLoginTimes,
+        A.LOGIN_TIMES AS loginTimes,
+        A.LOGIN_SESSION_ID AS loginSessionId,
+        A.LAST_LOGIN_TIME AS lastLoginTime,
+        A.LAST_LOGOUT_TIME AS lastLogoutTime,
+        A.LAST_LOGIN_IP AS lastLoginIp,
+        A.STAFF_ID AS staffId,
+        A.ENTERPRISE_ID AS enterpriseId,
+        B.ROLE_NAME AS roleName,
+        B.WELCOME_PAGE AS welcomePage,
+        B.ENTERPRISE_ID AS roleEnterpriseId,
+        C.POINT_TOTAL_VALUE AS pointTotalValue,
+        A.USER_PHOTO AS userPhoto,
+        A.GMT_LAST_MODIFY_PWD AS gmtLastModifyPwd
+        from portal_user A
+        left join portal_role B on A.ROLE_ID = B.ROLE_ID
+        left join portal_staff C on A.STAFF_ID = C.STAFF_ID
+        <where>
+            1=3
+            <if test="userCode != null and userPwd != null">
+                OR (A.USER_CODE = #{userCode} and A.USER_PWD = #{userPwd})
+            </if>
+            <if test="tenantId != null">
+                AND A.TENANT_ID = #{tenantId}
+            </if>
+            AND A.USER_STATE != '0XX'
+        </where>
+    </select>
+
+    <select id="existUserCode" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_user
+        <where>
+            USER_STATE != '0XX'
+            and USER_CODE = #{userCode}
+        </where>
+    </select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_user
+		<where>
+			1 = 3 or (
+			USER_STATE != '0XX'
+            <if test="searchKeyWord != null">
+                and (USER_NAME like concat(concat('%', #{searchKeyWord}),'%') or USER_NBR like concat(concat('%', #{searchKeyWord}),'%') or USER_CODE like concat(concat('%', #{searchKeyWord}),'%'))
+            </if>
+			<if test="userName != null">
+				and USER_NAME = #{userName}
+			</if>
+			<if test="userCode != null">
+				and USER_CODE = #{userCode}
+			</if>
+			<if test="userEmail != null">
+				and USER_EMAIL = #{userEmail}
+			</if>
+			<if test="userState != null">
+				and USER_STATE = #{userState}
+			</if>
+			<if test="roleId != null">
+				and ROLE_ID = #{roleId}
+			</if>
+            <if test="tenantId != null">
+                and TENANT_ID = #{tenantId}
+            </if>
+            <if test="staffId != null">
+                and STAFF_ID = #{staffId}
+            </if>
+            <if test="enterpriseId != null">
+                and ENTERPRISE_ID = #{enterpriseId}
+            </if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalUserList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalUserDO">
+		select
+		A.USER_ID AS userId,
+        A.USER_CODE AS userCode,
+        A.USER_NAME AS userName,
+--         A.USER_PWD AS userPwd,
+        A.USER_NBR AS userNbr,
+        A.USER_EMAIL AS userEmail,
+        A.USER_STATE AS userState,
+        A.ROLE_ID AS roleId,
+        A.TENANT_ID AS tenantId,
+        A.GMT_CREATED AS gmtCreated,
+        A.GMT_MODIFIED AS gmtModified,
+        A.VERSION AS version,
+        A.TODAY_LOGIN_TIMES AS todayLoginTimes,
+        A.LOGIN_TIMES AS loginTimes,
+        A.LOGIN_SESSION_ID AS loginSessionId,
+        A.LAST_LOGIN_TIME AS lastLoginTime,
+        A.LAST_LOGOUT_TIME AS lastLogoutTime,
+        A.LAST_LOGIN_IP AS lastLoginIp,
+        A.STAFF_ID AS staffId,
+        A.ENTERPRISE_ID AS enterpriseId,
+        B.ROLE_NAME AS roleName
+		from portal_user A
+		LEFT JOIN PORTAL_ROLE B ON A.ROLE_ID = B.ROLE_ID
+		<where>
+			1 = 3 or (
+            A.USER_STATE != '0XX'
+            <if test="searchKeyWord != null">
+                and (A.USER_NAME like concat(concat('%', #{searchKeyWord}),'%') or USER_NBR like concat(concat('%', #{searchKeyWord}),'%') or USER_CODE like concat(concat('%', #{searchKeyWord}),'%'))
+            </if>
+			<if test="userName != null">
+				and A.USER_NAME = #{userName}
+			</if>
+			<if test="userCode != null">
+				and A.USER_CODE = #{userCode}
+			</if>
+            <if test="userNbr != null">
+                and A.USER_NBR = #{userNbr}
+            </if>
+			<if test="userEmail != null">
+				and A.USER_EMAIL = #{userEmail}
+			</if>
+			<if test="userState != null">
+				and A.USER_STATE = #{userState}
+			</if>
+			<if test="roleId != null">
+				and A.ROLE_ID = #{roleId}
+			</if>
+            <if test="roleIds != null and roleIds.size() &gt; 0">
+                and A.ROLE_ID in
+                <foreach item="item" collection="roleIds" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="tenantId != null">
+                and A.TENANT_ID = #{tenantId}
+            </if>
+            <if test="staffId != null">
+                and A.STAFF_ID = #{staffId}
+            </if>
+            <if test="enterpriseId != null">
+                and A.ENTERPRISE_ID = #{enterpriseId}
+            </if>
+			)
+		</where>
+		order by A.USER_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+    <select id="findPortalUserListByTelList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalUserDO">
+        select
+        USER_ID AS userId,
+        USER_CODE AS userCode,
+        USER_NAME AS userName,
+        USER_PWD AS userPwd,
+        USER_NBR AS userNbr,
+        USER_EMAIL AS userEmail,
+        USER_STATE AS userState,
+        ROLE_ID AS roleId,
+        TENANT_ID AS tenantId,
+        GMT_CREATED AS gmtCreated,
+        GMT_MODIFIED AS gmtModified,
+        VERSION AS version,
+        TODAY_LOGIN_TIMES AS todayLoginTimes,
+        LOGIN_TIMES AS loginTimes,
+        LOGIN_SESSION_ID AS loginSessionId,
+        LAST_LOGIN_TIME AS lastLoginTime,
+        LAST_LOGOUT_TIME AS lastLogoutTime,
+        LAST_LOGIN_IP AS lastLoginIp,
+        STAFF_ID AS staffId,
+        ENTERPRISE_ID AS enterpriseId
+        from portal_user
+        <where>
+            1 = 3 or (
+            USER_STATE != '0XX'
+            <if test="userCodeList != null">
+                and USER_CODE in
+                <foreach item="userCode" collection="userCodeList" separator="," open="(" close=")" index="">
+                    #{userCode}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by USER_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

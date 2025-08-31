@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalInfoCollectionMapper">
+
+    <parameterMap id="PortalInfoCollectionDO" type="com.airclub.domain.PortalInfoCollectionDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalInfoCollectionDO">
+        insert into portal_info_collection(INFO_ID, USER_NAME, TEL, REMARK, INFO_STATE, INFO_TYPE, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, STUDENT_NO, PROFESSIONAL, COLLEGE, UNIVERSITY)
+        values(#{infoId}, #{userName}, #{tel}, #{remark}, #{infoState}, #{infoType}, #{tenantId}, #{gmtCreated}, NULL, 0, #{studentNo}, #{professional}, #{college}, #{university})
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalInfoCollectionDO">
+        select count(1)
+        from portal_info_collection
+        where 1 = 3 or (
+        INFO_STATE != '0XX'
+        <if test="tel !=null">
+            and TEL = #{tel}
+        </if>
+        <if test="infoType !=null">
+            and INFO_TYPE = #{infoType}
+        </if>
+        <if test="tenantId !=null">
+            and TENANT_ID= #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_info_collection set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, INFO_STATE = '0XX'  where 1 = 3 or INFO_ID = #{infoId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalInfoCollectionDO">
+        update portal_info_collection set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="userName !=null">
+            , USER_NAME=#{userName}
+        </if>
+        <if test="tel !=null">
+            , TEL=#{tel}
+        </if>
+        <if test="remark !=null">
+            , REMARK=#{remark}
+        </if>
+        <if test="infoState !=null">
+            , INFO_STATE=#{infoState}
+        </if>
+        <if test="infoType !=null">
+            , INFO_TYPE=#{infoType}
+        </if>
+        <if test="tenantId !=null">
+            , TENANT_ID= #{tenantId}
+        </if>
+        <if test="gmtCreated !=null">
+            , GMT_CREATED=#{gmtCreated}
+        </if>
+        <if test="gmtModified !=null">
+            , GMT_MODIFIED=#{gmtModified}
+        </if>
+        <if test="studentNo !=null">
+            , STUDENT_NO=#{studentNo}
+        </if>
+        <if test="professional !=null">
+            , PROFESSIONAL=#{professional}
+        </if>
+        <if test="college !=null">
+            , COLLEGE=#{college}
+        </if>
+        <if test="university !=null">
+            , UNIVERSITY=#{university}
+        </if>
+        where 1 = 3 or INFO_ID = #{infoId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalInfoCollectionDO" resultType="com.airclub.domain.PortalInfoCollectionDO">
+        select
+            a.INFO_ID as infoId,
+            a.USER_NAME as userName,
+            a.TEL as tel,
+            a.REMARK as remark,
+            a.INFO_STATE as infoState,
+            a.INFO_TYPE as infoType,
+            a.TENANT_ID as tenantId,
+            a.GMT_CREATED as gmtCreated,
+            a.GMT_MODIFIED as gmtModified,
+            a.VERSION as version,
+            a.STUDENT_NO as studentNo,
+            a.PROFESSIONAL as professional,
+            a.COLLEGE as college,
+            a.UNIVERSITY as university
+        from portal_info_collection a
+        where 1 = 3 or a.INFO_ID = #{infoId} and a.INFO_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_info_collection a
+        <where>
+            1 = 3 or (
+            a.INFO_STATE != '0XX'
+            <if test="userName !=null">
+                and a.USER_NAME = #{userName}
+            </if>
+            <if test="infoType !=null">
+                and a.INFO_TYPE=#{infoType}
+            </if>
+            <if test="tel !=null">
+                and a.TEL = #{tel}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="studentNo !=null">
+                and a.STUDENT_NO=#{studentNo}
+            </if>
+            <if test="professional !=null">
+                and a.PROFESSIONAL=#{professional}
+            </if>
+            <if test="college !=null">
+                and a.COLLEGE=#{college}
+            </if>
+            <if test="university !=null">
+                and a.UNIVERSITY=#{university}
+            </if>
+            )
+        </where>
+
+    </select>
+
+    <select id="findPortalInfoList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalInfoCollectionDO">
+        select
+        a.INFO_ID as infoId,
+        a.USER_NAME as userName,
+        a.TEL as tel,
+        a.REMARK as remark,
+        a.INFO_STATE as infoState,
+        a.INFO_TYPE as infoType,
+        a.TENANT_ID as tenantId,
+        a.GMT_CREATED as gmtCreated,
+        a.GMT_MODIFIED as gmtModified,
+        a.VERSION as version,
+        a.STUDENT_NO as studentNo,
+        a.PROFESSIONAL as professional,
+        a.COLLEGE as college,
+        a.UNIVERSITY as university
+        from portal_info_collection a
+        <where>
+            1 = 3 or (
+            a.INFO_STATE != '0XX'
+            <if test="userName !=null">
+                and a.USER_NAME = #{userName}
+            </if>
+            <if test="tel !=null">
+                and a.TEL = #{tel}
+            </if>
+            <if test="infoType !=null">
+                and a.INFO_TYPE=#{infoType}
+            </if>
+            <if test="tenantId !=null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="gmtCreated !=null">
+                and a.GMT_CREATED = #{gmtCreated}
+            </if>
+            <if test="studentNo !=null">
+                and a.STUDENT_NO=#{studentNo}
+            </if>
+            <if test="professional !=null">
+                and a.PROFESSIONAL=#{professional}
+            </if>
+            <if test="college !=null">
+                and a.COLLEGE=#{college}
+            </if>
+            <if test="university !=null">
+                and a.UNIVERSITY=#{university}
+            </if>
+            )
+        </where>
+        order by a.INFO_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

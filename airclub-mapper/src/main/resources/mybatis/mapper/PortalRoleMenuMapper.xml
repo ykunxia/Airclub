@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalRoleMenuMapper">
+    <parameterMap id="PortalMenuDO" type="com.airclub.domain.PortalRoleMenuDO"/>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalRoleMenuDO" >
+        select count(1)
+        from portal_role_menu
+        <where>
+            ROLE_ID =#{roleId}
+            and STATE != '0XX'
+            <if test="menuId != null">
+                AND MENU_ID =#{menuId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalRoleMenuDO">
+        insert into portal_role_menu
+        (
+        ROLE_MENU_ID,GMT_CREATED,VERSION
+        <if test="roleId != null">
+            ,ROLE_ID
+        </if>
+        <if test="menuId != null">
+            ,MENU_ID
+        </if>
+        <if test="state != null">
+            ,STATE
+        </if>
+        )
+        values
+        (
+        #{roleMenuId},#{gmtCreated},#{version}
+        <if test="roleId != null">
+            ,#{roleId}
+        </if>
+        <if test="menuId != null">
+            ,#{menuId}
+        </if>
+        <if test="state != null">
+            ,#{state}
+        </if>
+        )
+    </insert>
+
+    <insert id="batchAddMenuForRole" parameterType="java.util.List">
+        insert into portal_role_menu
+        (ROLE_MENU_ID,GMT_CREATED,VERSION,ROLE_ID,MENU_ID,STATE)
+        values
+        <foreach item="item" index="index" collection="portalRoleMenuDOList" separator=",">
+        (#{item.roleMenuId},#{item.gmtCreated},#{item.version},#{item.roleId},#{item.menuId},#{item.state})
+        </foreach>
+
+    </insert>
+
+    <delete id="deleteRoleMenu" parameterType="com.airclub.domain.PortalRoleMenuDO">
+       update portal_role_menu set state = '0XX', GMT_MODIFIED = #{gmtModified}, VERSION = VERSION + 1 where ROLE_ID = #{roleId} and MENU_ID = #{menuId};
+    </delete>
+
+    <delete id="batchDeleteByRole" parameterType="java.util.List">
+        delete from portal_role_menu
+        where ROLE_ID in
+        <foreach collection="roleIdList" item="roleId"  index="index" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+
+    <delete id="batchDeleteByMenuId" parameterType="java.util.List">
+        delete from portal_role_menu
+        where MENU_ID in
+        <foreach collection="menuIdList" item="menuId"  index="index" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
+    <select id="getPortalMenuListByRoleId" resultType="com.airclub.domain.PortalMenuDO"
+            parameterType="java.util.Map" >
+        SELECT B.MENU_ID menuId,
+        B.MENU_NAME menuName,
+        B.MENU_CODE menuCode,
+        B.MENU_TYPE menuType,
+        B.MENU_URL menuUrl,
+        B.MENU_ICON menuIcon,
+        B.MENU_SORT menuSort,
+        B.MENU_PARENT_ID menuParentId,
+        B.GMT_CREATED gmtCreated,
+        B.GMT_MODIFIED gmtModified,
+        B.VERSION version,
+        A.ROLE_ID roleId
+        FROM portal_role_menu A
+        LEFT JOIN portal_menu B ON A.MENU_ID = B.MENU_ID
+        <where>
+            A.STATE != '0XX' AND B.MENU_STATE != '0XX'
+            <if test="roleId != null">
+                AND A.ROLE_ID = #{roleId}
+            </if>
+            <!--根据菜单父级标识查询菜单-->
+            <if test="menuParentId != null">
+                AND B.MENU_PARENT_ID = #{menuParentId}
+            </if>
+            <!--根据菜单分类来查-->
+            <if test="menuClass != null">
+                and B.MENU_CLASS = #{menuClass}
+            </if>
+            <!--根据菜单分类来查-->
+            <if test="menuTypeList != null">
+                and B.MENU_TYPE in
+                <foreach item="item" collection="menuTypeList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+
+        </where>
+        ORDER BY B.MENU_SORT ASC, B.MENU_ID ASC
+    </select>
+
+    <select id="getHaveSonMenuForMenuId" parameterType="java.util.Map" resultType="java.lang.Long">
+        SELECT B.MENU_PARENT_ID menuParentId
+        FROM portal_role_menu A
+        LEFT JOIN portal_menu B ON A.MENU_ID = B.MENU_ID
+        <where>
+            A.STATE != '0XX' AND B.MENU_STATE != '0XX'
+            <!--根据菜单父级标识查询菜单-->
+            <if test="menuParentIdList != null">
+                AND B.MENU_PARENT_ID in
+                <foreach item="item" collection="menuParentIdList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+</mapper>

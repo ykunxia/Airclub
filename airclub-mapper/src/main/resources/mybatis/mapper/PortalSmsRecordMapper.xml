@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalSmsRecordMapper">
+
+	<parameterMap id="PortalSmsRecordDO" type="com.airclub.domain.PortalSmsRecordDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalSmsRecordDO">
+		insert into portal_sms_record(RECORD_ID, ACC_NBR, SMS_PARAM, MODULE_CODE, TENANT_ID, GMT_CREATED, GMT_EXP_DATE, SEND_RESULT)
+		values(#{recordId}, #{accNbr}, #{smsParam}, #{moduleCode}, #{tenantId},#{gmtCreated}, #{gmtExpDate}, #{sendResult})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalSmsRecordDO">
+		select count(1)
+		from portal_sms_record
+		where 1 = 3 or (
+			ACC_NBR = #{accNbr} 
+			<if test="smsParam != null">
+				and SMS_PARAM = #{smsParam} 
+			</if>
+			<if test="moduleCode != null">
+				and MODULE_CODE = #{moduleCode} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtExpDate != null">
+				and GMT_EXP_DATE = #{gmtExpDate} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		delete from portal_sms_record where 1 = 3 or RECORD_ID = #{recordId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalSmsRecordDO">
+		update portal_sms_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="accNbr != null">
+			, ACC_NBR = #{accNbr} 
+		</if>
+		<if test="smsParam != null">
+			, SMS_PARAM = #{smsParam} 
+		</if>
+		<if test="moduleCode != null">
+			, MODULE_CODE = #{moduleCode} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="gmtExpDate != null">
+			, GMT_EXP_DATE = #{gmtExpDate} 
+		</if>
+		where 1=3 or RECORD_ID = #{recordId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalSmsRecordDO" resultType="com.airclub.domain.PortalSmsRecordDO">
+		select
+		RECORD_ID AS recordId,
+		ACC_NBR AS accNbr,
+		SMS_PARAM AS smsParam,
+		MODULE_CODE AS moduleCode,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_EXP_DATE AS gmtExpDate,
+		SEND_RESULT AS sendResult
+		from portal_sms_record
+		where 1 = 3 or RECORD_ID = #{recordId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_sms_record
+		<where>
+			1 = 3 or (
+			ACC_NBR = #{accNbr} 
+			<if test="smsParam != null">
+				and SMS_PARAM = #{smsParam} 
+			</if>
+			<if test="moduleCode != null">
+				and MODULE_CODE = #{moduleCode} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtExpDate != null">
+				and GMT_EXP_DATE = #{gmtExpDate} 
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalSmsRecordList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalSmsRecordDO">
+		select
+		RECORD_ID AS recordId,
+		ACC_NBR AS accNbr,
+		SMS_PARAM AS smsParam,
+		MODULE_CODE AS moduleCode,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_EXP_DATE AS gmtExpDate,
+		SEND_RESULT AS sendResult
+		from portal_sms_record
+		<where>
+			1 = 3 or (
+			ACC_NBR = #{accNbr} 
+			<if test="smsParam != null">
+				and SMS_PARAM = #{smsParam} 
+			</if>
+			<if test="moduleCode != null">
+				and MODULE_CODE = #{moduleCode} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtExpDate != null">
+				and GMT_EXP_DATE = #{gmtExpDate} 
+			</if>
+			<if test="nowTime != null">
+				and GMT_EXP_DATE >= #{nowTime}
+			</if>
+			)
+		</where>
+		order by RECORD_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

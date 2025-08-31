@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.airclub.mapper.PortalShareRecordMapper">
+    <parameterMap id="PortalShareRecordDO" type="com.airclub.domain.PortalShareRecordDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalShareRecordDO">
+        insert into portal_share_record(RECORD, SHARE_ADDR, USER_ID, SHARE_STATE,  TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION,SHARE_SCEN)
+        values(#{record}, #{shareAddr}, #{userId}, #{shareState}, #{tenantId},#{gmtCreated}, NULL, 0,#{shareScen})
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalShareRecordDO">
+        select count(1)
+        from portal_share_record
+        where 1 = 3 or (
+        SHARE_STATE != '0XX'
+        <if test="shareAddr != null">
+            and SHARE_ADDR = #{shareAddr}
+        </if>
+        <if test="shareScen != null">
+            and SHARE_SCEN = #{shareScen}
+        </if>
+        <if test="userId != null">
+            and USER_ID = #{userId}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_share_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, SHARE_STATE = '0XX'  where 1 = 3 or RECORD = #{record}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalShareRecordDO">
+        update portal_share_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="shareAddr != null">
+            , SHARE_ADDR = #{shareAddr}
+        </if>
+        <if test="userId != null">
+            , USER_ID = #{userId}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1=3 or RECORD = #{record}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalShareRecordDO" resultType="com.airclub.domain.PortalShareRecordDO">
+        select
+            a.RECORD AS record,
+            a.SHARE_ADDR AS shareAddr,
+            a.USER_ID AS userId,
+            a.SHARE_STATE AS shareState,
+            a.TENANT_ID AS tenantId,
+            a.GMT_CREATED AS gmtCreated,
+            a.GMT_MODIFIED AS gmtModified,
+            a.VERSION AS version,
+            a.SHARE_SCEN AS shareScen,
+            b.USER_NAME AS userName
+        from portal_share_record a
+        left join portal_user b on a.USER_ID = b.USER_ID
+        where 1 = 3 or a.RECORD = #{record} and a.SHARE_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_share_record a
+        left join portal_user b on a.USER_ID = b.USER_ID
+        <where>
+            1 = 3 or (
+            a.SHARE_STATE != '0XX'
+            <if test="userId != null">
+                and a.USER_ID = #{userId}
+            </if>
+            <if test="shareScen != null">
+                and a.SHARE_SCEN = #{shareScen}
+            </if>
+            <if test="shareAddr != null">
+                and a.SHARE_ADDR = #{shareAddr}
+            </if>
+            <if test="tenantId != null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="getPortalShareRecordList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalShareRecordDO">
+        select
+        a.RECORD AS record,
+        a.SHARE_ADDR AS shareAddr,
+        a.USER_ID AS userId,
+        a.SHARE_STATE AS shareState,
+        a.TENANT_ID AS tenantId,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        a.SHARE_SCEN AS shareScen,
+        b.USER_NAME AS userName
+        from portal_share_record a
+        left join portal_user b on a.USER_ID = b.USER_ID
+        <where>
+            1 = 3 or (
+            a.SHARE_STATE != '0XX'
+            <if test="userId != null">
+                and a.USER_ID = #{userId}
+            </if>
+            <if test="shareScen != null">
+                and a.SHARE_SCEN = #{shareScen}
+            </if>
+            <if test="shareAddr != null">
+                and a.SHARE_ADDR = #{shareAddr}
+            </if>
+            <if test="tenantId != null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+        order by a.RECORD desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

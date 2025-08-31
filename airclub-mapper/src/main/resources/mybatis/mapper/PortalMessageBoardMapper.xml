@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalMessageBoardMapper">
+
+    <parameterMap id="PortalMessageBoardDO" type="com.airclub.domain.PortalMessageBoardDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalMessageBoardDO">
+        insert into portal_message_board(MESSAGE_ID, MESSAGE_CONTENT, MESSAGE_FK_TYPE, MESSAGE_FK_ID,
+                        PARENT_MESSAGE_ID, USER_ID,MESSAGE_STATE,TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{messageId}, #{messageContent}, #{messageFkType}, #{messageFkId},
+               #{parentMessageId}, #{userId},#{messageState},#{tenantId},#{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalMessageBoardDO">
+        select count(1)
+        from portal_message_board
+        where 1 = 3 or (
+        MESSAGE_CONTENT = #{messageContent}
+        <if test="messageFkId != null">
+            and MESSAGE_FK_ID = #{messageFkId}
+        </if>
+        <if test="parentMessageId != null">
+            and PARENT_MESSAGE_ID = #{parentMessageId}
+        </if>
+        <if test="messageState != null">
+            and MESSAGE_STATE = #{messageState}
+        </if>
+        <if test="userId != null">
+            and USER_ID = #{userId}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        <if test="gmtCreated != null">
+            and GMT_CREATED > #{gmtCreated}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update portal_message_board set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, MESSAGE_STATE = '0XX'  where 1 = 3 or MESSAGE_ID = #{messageId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalMessageBoardDO">
+        update portal_message_board set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="messageContent != null">
+            , MESSAGE_CONTENT = #{messageContent}
+        </if>
+        <if test="messageFkType != null">
+            , MESSAGE_FK_TYPE = #{messageFkType}
+        </if>
+        <if test="messageFkId != null">
+            , MESSAGE_FK_ID = #{messageFkId}
+        </if>
+        <if test="parentMessageId != null">
+            , PARENT_MESSAGE_ID = #{parentMessageId}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        <if test="messageState != null">
+            , MESSAGE_STATE = #{messageState}
+        </if>
+        <if test="userId != null">
+            , USER_ID = #{userId}
+        </if>
+        where 1=3 or MESSAGE_ID = #{messageId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalMessageBoardDO" resultType="com.airclub.domain.PortalMessageBoardDO">
+        select
+            A.MESSAGE_ID AS messageId,
+            A.MESSAGE_CONTENT AS messageContent,
+            A.MESSAGE_FK_TYPE AS messageFkType,
+            A.MESSAGE_FK_ID AS messageFkId,
+            A.PARENT_MESSAGE_ID AS parentMessageId,
+            A.USER_ID AS userId,
+            A.MESSAGE_STATE AS messageState,
+            A.TENANT_ID AS tenantId,
+            A.GMT_CREATED AS gmtCreated,
+            A.GMT_MODIFIED AS gmtModified,
+            A.VERSION AS version,
+            B.USER_NAME AS operatorName
+            from portal_message_board  A
+            left join portal_user B on A.USER_ID = B.USER_ID
+        where 1 = 3 or A.MESSAGE_ID = #{messageId} and A.MESSAGE_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_message_board A
+        left join portal_user B on A.USER_ID = B.USER_ID
+        <where>
+            1 = 3 or (
+            A.MESSAGE_STATE != '0XX'
+            <if test="messageFkId != null">
+                and A.MESSAGE_FK_ID = #{messageFkId}
+                and A.PARENT_MESSAGE_ID is null
+            </if>
+            <if test="messageFkType != null">
+                and A.MESSAGE_FK_TYPE = #{messageFkType}
+            </if>
+            <if test="parentMessageId != null">
+                and A.PARENT_MESSAGE_ID = #{parentMessageId}
+            </if>
+            <if test="messageContent != null">
+                and A.MESSAGE_CONTENT = #{messageContent}
+            </if>
+            <if test="userId != null">
+                and A.USER_ID = #{userId}
+            </if>
+            <if test="tenantId != null">
+                and A.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findMessageBoardList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalMessageBoardDO">
+        select
+        A.MESSAGE_ID AS messageId,
+        A.MESSAGE_CONTENT AS messageContent,
+        A.MESSAGE_FK_TYPE AS messageFkType,
+        A.MESSAGE_FK_ID AS messageFkId,
+        A.PARENT_MESSAGE_ID AS parentMessageId,
+        A.USER_ID AS userId,
+        A.MESSAGE_STATE AS messageState,
+        A.TENANT_ID AS tenantId,
+        A.GMT_CREATED AS gmtCreated,
+        A.GMT_MODIFIED AS gmtModified,
+        A.VERSION AS version,
+        B.USER_NAME AS operatorName
+        from portal_message_board  A
+        left join portal_user B on A.USER_ID = B.USER_ID
+        <where>
+            1 = 3 or (
+            A.MESSAGE_STATE != '0XX'
+            <if test="messageFkId != null">
+                and A.MESSAGE_FK_ID = #{messageFkId}
+                and A.PARENT_MESSAGE_ID is null
+            </if>
+            <if test="messageFkType != null">
+                and A.MESSAGE_FK_TYPE = #{messageFkType}
+            </if>
+            <if test="parentMessageId != null">
+                and A.PARENT_MESSAGE_ID = #{parentMessageId}
+            </if>
+            <if test="messageContent != null">
+                and A.MESSAGE_CONTENT = #{messageContent}
+            </if>
+            <if test="userId != null">
+                and A.USER_ID = #{userId}
+            </if>
+            <if test="tenantId != null">
+                and A.TENANT_ID = #{tenantId}
+            </if>
+            <if test="parentMessageIdList != null and parentMessageIdList.size > 0">
+                and A.PARENT_MESSAGE_ID in
+                <foreach item="parentMessageId" collection="parentMessageIdList" separator="," open="(" close=")" index="">
+                    #{parentMessageId}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by A.MESSAGE_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

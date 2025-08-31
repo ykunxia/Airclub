@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyPointRecordMapper">
+
+	<parameterMap id="SyPointRecordDO" type="com.airclub.domain.SyPointRecordDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyPointRecordDO">
+		insert into sy_point_record(RECORD_ID, STAFF_ID, POINT_VALUE, RECORD_STATE, POINT_CONFIG_ID, RECORD_FK_ID, REWARD_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION)
+		values(#{recordId}, #{staffId}, #{pointValue}, #{recordState},#{pointConfigId}, #{recordFkId}, #{rewardId},#{tenantId} ,#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyPointRecordDO">
+		select count(1)
+		from sy_point_record
+		where 1 = 3 or (
+		RECORD_STATE != '0XX'
+		<if test="tenantId != null">
+			and TENANT_ID = #{tenantId}
+		</if>
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_point_record set RECORD_STATE='0XX' where 1 = 3 or RECORD_ID = #{recordId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyPointRecordDO">
+		update sy_point_record set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="pointConfigId != null">
+			, POINT_CONFIG_ID = #{pointConfigId}
+		</if>
+		<if test="recordFkId != null">
+			, RECORD_FK_ID = #{recordFkId}
+		</if>
+		<if test="pointValue != null">
+			, POINT_VALUE = #{pointValue}
+		</if>
+		<if test="rewardId != null">
+			, REWARD_ID = #{rewardId}
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId}
+		</if>
+		where 1=3 or RECORD_ID = #{recordId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyPointRecordDO" resultType="com.airclub.domain.SyPointRecordDO">
+		select
+			RECORD_ID AS recordId,
+			STAFF_ID AS staffId,
+			POINT_VALUE AS pointValue,
+			RECORD_STATE AS recordState,
+			POINT_CONFIG_ID AS pointConfigId,
+			RECORD_FK_ID AS recordFkId,
+			REWARD_ID AS rewardId,
+			GMT_CREATED AS gmtCreated,
+			GMT_MODIFIED AS gmtModified,
+			VERSION AS version
+		from sy_point_record
+		where 1 = 3 or RECORD_ID = #{recordId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_point_record a
+		left join sy_point_config b on a.POINT_CONFIG_ID=b.POINT_CONFIG_ID
+		<where>
+			1 = 3 or (
+			a.RECORD_STATE != '0XX'
+			<if test="recordId != null">
+				and a.RECORD_ID = #{recordId}
+			</if>
+			<if test="staffId != null">
+				and a.STAFF_ID = #{staffId}
+			</if>
+			<if test="rewardId != null">
+				and a.REWARD_ID = #{rewardId}
+			</if>
+			<if test="pointConfigId != null">
+				and a.POINT_CONFIG_ID = #{pointConfigId}
+			</if>
+			<if test="recordFkId != null">
+				and a.RECORD_FK_ID = #{recordFkId}
+			</if>
+			<if test="pointClassId != null">
+				and b.POINT_CLASS_ID = #{pointClassId}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyPointRecordList" parameterType="java.util.Map" resultType="com.airclub.domain.SyPointRecordDO">
+		select
+		a.RECORD_ID AS recordId,
+		a.STAFF_ID AS staffId,
+		a.POINT_VALUE AS pointValue,
+		a.RECORD_STATE AS recordState,
+		a.POINT_CONFIG_ID AS pointConfigId,
+		a.RECORD_FK_ID AS recordFkId,
+		a.REWARD_ID AS rewardId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		b.POINT_CONFIG_ALIAS AS pointConfigAlias,
+		c.RWARD_POINT_DESC AS pointRewardAlias
+		from sy_point_record a
+		left join sy_point_config b on a.POINT_CONFIG_ID=b.POINT_CONFIG_ID
+		left join sy_point_reward c on a.REWARD_ID= c.REWARD_ID
+		<where>
+			1 = 3 or (
+			a.RECORD_STATE != '0XX'
+			<if test="recordId != null">
+				and a.RECORD_ID = #{recordId}
+			</if>
+			<if test="staffId != null">
+				and a.STAFF_ID = #{staffId}
+			</if>
+			<if test="rewardId != null">
+				and a.REWARD_ID = #{rewardId}
+			</if>
+			<if test="pointConfigId != null">
+				and a.POINT_CONFIG_ID = #{pointConfigId}
+			</if>
+			<if test="recordFkId != null">
+				and a.RECORD_FK_ID = #{recordFkId}
+			</if>
+			<if test="pointClassId != null">
+				and b.POINT_CLASS_ID = #{pointClassId}
+			</if>
+			)
+		</where>
+		order by a.RECORD_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

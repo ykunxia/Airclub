@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyCourseSchedulingMapper">
+
+    <parameterMap id="SyCourseSchedulingDO" type="com.airclub.domain.SyCourseSchedulingDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.SyCourseSchedulingDO">
+        insert into sy_course_scheduling(SCHEDULING_ID, COURSE_ID, COURSE_SKETCH, DEPARTMENT_ID, TEACHING_TEACHER, TEACHING_DATE, TEACHING_TIME, TEACHING_CLASSROOM, SCHEDULING_STATE, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{schedulingId}, #{courseId}, #{courseSketch}, #{departmentId}, #{teachingTeacher}, #{teachingDate}, #{teachingTime}, #{teachingClassroom}, #{schedulingState}, #{tenantId}, #{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyCourseSchedulingDO">
+        select count(1)
+        from sy_course_scheduling
+        where 1 = 3 or (
+            SCHEDULING_STATE != '0XX'
+        <if test="teachingClassroom != null">
+            and TEACHING_CLASSROOM = #{teachingClassroom}
+        </if>
+        <if test="teachingDate != null">
+            and TEACHING_DATE = #{teachingDate}
+        </if>
+        <if test="teachingTime != null">
+            and TEACHING_TIME = #{teachingTime}
+        </if>
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update sy_course_scheduling set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, SCHEDULING_STATE = '0XX'  where 1 = 3 or SCHEDULING_ID = #{schedulingId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyCourseSchedulingDO">
+        update sy_course_scheduling set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="courseId != null">
+            , COURSE_ID = #{courseId}
+        </if>
+        <if test="courseSketch != null">
+            , COURSE_SKETCH = #{courseSketch}
+        </if>
+        <if test="departmentId != null">
+            , DEPARTMENT_ID = #{departmentId}
+        </if>
+        <if test="teachingTeacher != null">
+            , TEACHING_TEACHER = #{teachingTeacher}
+        </if>
+        <if test="teachingClassroom != null">
+            , TEACHING_CLASSROOM = #{teachingClassroom}
+        </if>
+        <if test="teachingDate != null">
+            , TEACHING_DATE = #{teachingDate}
+        </if>
+        <if test="teachingTime != null">
+            , TEACHING_TIME = #{teachingTime}
+        </if>
+        where 1=3 or SCHEDULING_ID = #{schedulingId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyCourseSchedulingDO" resultType="com.airclub.domain.SyCourseSchedulingDO">
+        select
+            a.SCHEDULING_ID AS schedulingId,
+            a.COURSE_ID AS courseId,
+            b.COURSE_NAME AS courseName,
+            a.COURSE_SKETCH AS courseSketch,
+            a.DEPARTMENT_ID AS departmentId,
+            c.DEPARTMENT_NAME AS departmentName,
+            a.TEACHING_TEACHER AS teachingTeacher,
+            a.TEACHING_CLASSROOM AS teachingClassroom,
+            a.TEACHING_DATE AS teachingDate,
+            a.TEACHING_TIME AS teachingTime,
+            a.TENANT_ID AS tenantId,
+            a.SCHEDULING_STATE AS schedulingState,
+            a.GMT_CREATED AS gmtCreated,
+            a.GMT_MODIFIED AS gmtModified,
+            a.VERSION AS version
+        from sy_course_scheduling a
+        left join sy_course b on a.COURSE_ID=b.COURSE_ID
+        left join portal_department c on a.DEPARTMENT_ID=c.DEPARTMENT_ID
+        where 1 = 3 or a.SCHEDULING_ID = #{schedulingId} and a.SCHEDULING_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_course_scheduling
+        <where>
+            1 = 3 or (
+            SCHEDULING_STATE != '0XX'
+            <if test="teachingClassroom != null">
+                and TEACHING_CLASSROOM = #{teachingClassroom}
+            </if>
+            <if test="teachingDate != null">
+                and TEACHING_DATE = #{teachingDate}
+            </if>
+            <if test="teachingTime != null">
+                and TEACHING_TIME = #{teachingTime}
+            </if>
+            <if test="tenantId != null">
+                and TENANT_ID = #{tenantId}
+            </if>
+            <if test="departmentIdList != null">
+                and DEPARTMENT_ID in
+                <foreach item="item" collection="departmentIdList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyCourseSchedulingList" parameterType="java.util.Map" resultType="com.airclub.domain.SyCourseSchedulingDO">
+        select
+        a.SCHEDULING_ID AS schedulingId,
+        a.COURSE_ID AS courseId,
+        b.COURSE_NAME AS courseName,
+        a.COURSE_SKETCH AS courseSketch,
+        a.DEPARTMENT_ID AS departmentId,
+        c.DEPARTMENT_NAME AS departmentName,
+        a.TEACHING_TEACHER AS teachingTeacher,
+        a.TEACHING_CLASSROOM AS teachingClassroom,
+        a.TEACHING_DATE AS teachingDate,
+        a.TEACHING_TIME AS teachingTime,
+        a.TENANT_ID AS tenantId,
+        a.SCHEDULING_STATE AS schedulingState,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version
+        from sy_course_scheduling a
+        left join sy_course b on a.COURSE_ID=b.COURSE_ID
+        left join portal_department c on a.DEPARTMENT_ID=c.DEPARTMENT_ID
+        <where>
+            1 = 3 or (
+            a.SCHEDULING_STATE != '0XX'
+            <if test="teachingClassroom != null">
+                and a.TEACHING_CLASSROOM = #{teachingClassroom}
+            </if>
+            <if test="teachingDate != null">
+                and a.TEACHING_DATE = #{teachingDate}
+            </if>
+            <if test="teachingTime != null">
+                and a.TEACHING_TIME = #{teachingTime}
+            </if>
+            <if test="tenantId != null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            <if test="departmentId != null">
+                and a.DEPARTMENT_ID = #{departmentId}
+            </if>
+            <if test="departmentIdList != null">
+                and a.DEPARTMENT_ID in
+                <foreach item="item" collection="departmentIdList" separator="," open="(" close=")" index="">
+                    #{item}
+                </foreach>
+            </if>
+            )
+        </where>
+        order by a.SCHEDULING_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

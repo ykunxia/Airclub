@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyPromotionPlanMapper">
+
+	<parameterMap id="SyPromotionPlanDO" type="com.airclub.domain.SyPromotionPlanDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyPromotionPlanDO">
+		insert into sy_promotion_plan(PLAN_ID, PLAN_TITLE, BELONG_CLASS, PLAN_CONTENT, PLAN_STATE, USER_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, COMPLETION_STATE, PLANNED_COMPLETION_TIME, ACTUAL_COMPLETION_TIME)
+		values(#{planId}, #{planTitle}, #{belongClass}, #{planContent}, #{planState}, #{userId}, #{tenantId},#{gmtCreated}, NULL, 0, #{completionState}, #{plannedCompletionTime}, #{actualCompletionTime})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyPromotionPlanDO">
+		select count(1)
+		from sy_promotion_plan
+		where 1 = 3 or (
+			PLAN_TITLE = #{planTitle} 
+			<if test="belongClass != null">
+				and BELONG_CLASS = #{belongClass} 
+			</if>
+			<if test="planContent != null">
+				and PLAN_CONTENT = #{planContent} 
+			</if>
+			<if test="planState != null">
+				and PLAN_STATE = #{planState} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_promotion_plan set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, PLAN_STATE = '0XX'  where 1 = 3 or PLAN_ID = #{planId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyPromotionPlanDO">
+		update sy_promotion_plan set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="planTitle != null">
+			, PLAN_TITLE = #{planTitle} 
+		</if>
+		<if test="belongClass != null">
+			, BELONG_CLASS = #{belongClass} 
+		</if>
+		<if test="planContent != null">
+			, PLAN_CONTENT = #{planContent} 
+		</if>
+		<if test="planState != null">
+			, PLAN_STATE = #{planState} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="completionState != null">
+			, COMPLETION_STATE = #{completionState}
+		</if>
+		<if test="plannedCompletionTime != null">
+			, PLANNED_COMPLETION_TIME = #{plannedCompletionTime}
+		</if>
+		<if test="actualCompletionTime != null">
+			, ACTUAL_COMPLETION_TIME = #{actualCompletionTime}
+		</if>
+		where 1=3 or PLAN_ID = #{planId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyPromotionPlanDO" resultType="com.airclub.domain.SyPromotionPlanDO">
+		select
+		PLAN_ID AS planId,
+		PLAN_TITLE AS planTitle,
+		BELONG_CLASS AS belongClass,
+		PLAN_CONTENT AS planContent,
+		PLAN_STATE AS planState,
+		USER_ID AS userId,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		COMPLETION_STATE AS completionState,
+		PLANNED_COMPLETION_TIME AS plannedCompletionTime,
+		ACTUAL_COMPLETION_TIME AS actualCompletionTime
+		from sy_promotion_plan
+		where 1 = 3 or PLAN_ID = #{planId} and PLAN_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_promotion_plan A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		<where>
+			1 = 3 or (
+			A.PLAN_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and A.GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="belongClass != null">
+				and A.BELONG_CLASS = #{belongClass}
+			</if>
+			<if test="planContent != null">
+				and A.PLAN_CONTENT = #{planContent}
+			</if>
+			<if test="planTitle != null">
+				and A.PLAN_TITLE = #{planTitle}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="tenantId != null">
+				and A.TENANT_ID = #{tenantId}
+			</if>
+			<if test="completionState != null">
+				and A.COMPLETION_STATE = #{completionState}
+			</if>
+			<if test="plannedCompletionTime != null">
+				and A.PLANNED_COMPLETION_TIME = #{plannedCompletionTime}
+			</if>
+			<if test="actualCompletionTime != null">
+				and A.ACTUAL_COMPLETION_TIME = #{actualCompletionTime}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyPromotionPlanList" parameterType="java.util.Map" resultType="com.airclub.domain.SyPromotionPlanDO">
+		select
+		A.PLAN_ID AS planId,
+		A.PLAN_TITLE AS planTitle,
+		A.BELONG_CLASS AS belongClass,
+		A.PLAN_CONTENT AS planContent,
+		A.PLAN_STATE AS planState,
+		A.USER_ID AS userId,
+		A.TENANT_ID AS tenantId,
+		A.GMT_CREATED AS gmtCreated,
+		A.GMT_MODIFIED AS gmtModified,
+		A.VERSION AS version,
+		A.COMPLETION_STATE AS completionState,
+		A.PLANNED_COMPLETION_TIME AS plannedCompletionTime,
+		A.ACTUAL_COMPLETION_TIME AS actualCompletionTime,
+		B.USER_NAME AS userName
+		from sy_promotion_plan A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		<where>
+			1 = 3 or (
+			A.PLAN_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and A.GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="belongClass != null">
+				and A.BELONG_CLASS = #{belongClass}
+			</if>
+			<if test="planContent != null">
+				and A.PLAN_CONTENT = #{planContent}
+			</if>
+			<if test="planTitle != null">
+				and A.PLAN_TITLE = #{planTitle}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="departmentId != null  and departmentId != 0">
+				and exists (
+				SELECT AA.USER_ID
+				FROM portal_job_user AA
+				LEFT JOIN portal_job BB ON AA.JOB_ID = BB.JOB_ID
+				LEFT JOIN portal_department CC ON BB.DEPARTMENT_ID = CC.DEPARTMENT_ID
+				WHERE AA.JOB_USER_STATE != '0XX' AND BB.JOB_STATE != '0XX' AND CC.DEPARTMENT_STATE != '0XX'
+				AND CC.DEPARTMENT_ID = #{departmentId}
+				AND A.USER_ID = AA.USER_ID
+				)
+			</if>
+			<if test="tenantId != null">
+				and A.TENANT_ID = #{tenantId}
+			</if>
+			<if test="completionState != null">
+				and A.COMPLETION_STATE = #{completionState}
+			</if>
+			<if test="plannedCompletionTime != null">
+				and A.PLANNED_COMPLETION_TIME = #{plannedCompletionTime}
+			</if>
+			<if test="actualCompletionTime != null">
+				and A.ACTUAL_COMPLETION_TIME = #{actualCompletionTime}
+			</if>
+			)
+		</where>
+		order by A.PLAN_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

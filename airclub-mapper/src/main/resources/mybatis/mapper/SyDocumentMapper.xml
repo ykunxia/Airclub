@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyDocumentMapper">
+
+	<parameterMap id="SyDocumentDO" type="com.airclub.domain.SyDocumentDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyDocumentDO">
+		insert into sy_document(DOCUMENT_ID, DOCUMENT_NAME, DOCUMENT_PATH, DOCUMENT_STATE, COURSE_ID, USER_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{documentId}, #{documentName}, #{documentPath}, #{documentState}, #{courseId}, #{userId}, #{tenantId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyDocumentDO">
+		select count(1)
+		from sy_document
+		where 1 = 3 or (
+			DOCUMENT_NAME = #{documentName} 
+			<if test="documentPath != null">
+				and DOCUMENT_PATH = #{documentPath} 
+			</if>
+			<if test="documentState != null">
+				and DOCUMENT_STATE = #{documentState} 
+			</if>
+			<if test="courseId != null">
+				and COURSE_ID = #{courseId} 
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_document set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, DOCUMENT_STATE = '0XX'  where 1 = 3 or DOCUMENT_ID = #{documentId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyDocumentDO">
+		update sy_document set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="documentName != null">
+			, DOCUMENT_NAME = #{documentName} 
+		</if>
+		<if test="documentPath != null">
+			, DOCUMENT_PATH = #{documentPath} 
+		</if>
+		<if test="documentState != null">
+			, DOCUMENT_STATE = #{documentState} 
+		</if>
+		<if test="courseId != null">
+			, COURSE_ID = #{courseId} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		where 1 = 3 or DOCUMENT_ID = #{documentId} and DOCUMENT_STATE != '0XX'
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyDocumentDO" resultType="com.airclub.domain.SyDocumentDO">
+		select
+		a.DOCUMENT_ID AS documentId,
+		a.DOCUMENT_NAME AS documentName,
+		a.DOCUMENT_PATH AS documentPath,
+		a.DOCUMENT_STATE AS documentState,
+		a.COURSE_ID AS courseId,
+		a.USER_ID AS userId,
+		a.TENANT_ID AS tenantId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		b.COURSE_NAME AS courseName,
+		b.COURSE_LEVEL as courseLevel,
+		c.USER_NAME AS userName
+		from sy_document a
+		left join sy_course b on a.COURSE_ID = b.COURSE_ID
+		left join portal_user c on a.USER_ID = c.USER_ID
+		where 1 = 3 or a.DOCUMENT_ID = #{documentId} and a.DOCUMENT_STATE != '0XX' and b.COURSE_STATE != '0XX'
+		<if test="tenantId != null">
+			and a.TENANT_ID = #{tenantId}
+		</if>
+		<if test="userId != null">
+			and a.USER_ID = #{userId}
+		</if>
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_document a
+		left join sy_course b on a.COURSE_ID = b.COURSE_ID
+		left join portal_user c on a.USER_ID = c.USER_ID
+		<where>
+			1 = 3 or (
+			a.DOCUMENT_STATE != '0XX'
+			and b.COURSE_STATE != '0XX'
+			<if test="documentName != null">
+				and a.DOCUMENT_NAME = #{documentName}
+			</if>
+			<if test="documentPath != null">
+				and a.DOCUMENT_PATH = #{documentPath}
+			</if>
+			<if test="documentState != null">
+				and a.DOCUMENT_STATE = #{documentState}
+			</if>
+			<if test="courseId != null">
+				and a.COURSE_ID = #{courseId}
+			</if>
+			<if test="userId != null">
+				and a.USER_ID = #{userId}
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="courseLevel != null">
+				and b.COURSE_LEVEL = #{courseLevel}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyDocumentList" parameterType="java.util.Map" resultType="com.airclub.domain.SyDocumentDO">
+		select
+		a.DOCUMENT_ID AS documentId,
+		a.DOCUMENT_NAME AS documentName,
+		a.DOCUMENT_PATH AS documentPath,
+		a.DOCUMENT_STATE AS documentState,
+		a.COURSE_ID AS courseId,
+		a.USER_ID AS userId,
+		a.TENANT_ID AS tenantId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		b.COURSE_NAME AS courseName,
+		b.COURSE_LEVEL as courseLevel,
+		c.USER_NAME AS userName
+		from sy_document a
+		left join sy_course b on a.COURSE_ID = b.COURSE_ID
+		left join portal_user c on a.USER_ID = c.USER_ID
+		<where>
+			1 = 3 or (
+			a.DOCUMENT_STATE != '0XX'
+			and b.COURSE_STATE != '0XX'
+			<if test="searchKeyWord != null">
+				and (upper(a.DOCUMENT_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%')
+				or upper(c.USER_NAME) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+			</if>
+			<if test="documentName != null">
+				and a.DOCUMENT_NAME = #{documentName}
+			</if>
+			<if test="documentPath != null">
+				and a.DOCUMENT_PATH = #{documentPath}
+			</if>
+			<if test="documentState != null">
+				and a.DOCUMENT_STATE = #{documentState}
+			</if>
+			<if test="courseId != null">
+				and a.COURSE_ID = #{courseId}
+			</if>
+			<if test="userId != null">
+				and a.USER_ID = #{userId}
+			</if>
+			<if test="departmentId != null and departmentId != 0">
+				and exists (
+				SELECT AA.USER_ID
+				FROM portal_job_user AA
+				LEFT JOIN portal_job BB ON AA.JOB_ID = BB.JOB_ID
+				LEFT JOIN portal_department CC ON BB.DEPARTMENT_ID = CC.DEPARTMENT_ID
+				WHERE AA.JOB_USER_STATE != '0XX' AND BB.JOB_STATE != '0XX' AND CC.DEPARTMENT_STATE != '0XX'
+				AND CC.DEPARTMENT_ID = #{departmentId}
+				AND A.USER_ID = AA.USER_ID
+				)
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="courseLevel != null">
+				and b.COURSE_LEVEL = #{courseLevel}
+			</if>
+			)
+		</where>
+		order by a.DOCUMENT_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

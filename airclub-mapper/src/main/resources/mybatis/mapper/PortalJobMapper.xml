@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalJobMapper">
+
+	<parameterMap id="PortalJobDO" type="com.airclub.domain.PortalJobDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalJobDO">
+		insert into portal_job(JOB_ID, JOB_NAME, JOB_AMOUNT, JOB_STATE, DEPARTMENT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, POWER_LEVEL)
+		values(#{jobId}, #{jobName}, #{jobAmount}, #{jobState}, #{departmentId},#{gmtCreated}, NULL, 0,#{powerLevel})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalJobDO">
+		select count(1)
+		from portal_job
+		where 1 = 3 or (
+			JOB_NAME = #{jobName} 
+			<if test="jobAmount != null">
+				and JOB_AMOUNT = #{jobAmount} 
+			</if>
+			<if test="jobState != null">
+				and JOB_STATE = #{jobState} 
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_job set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, JOB_STATE = '0XX'
+		where 1 = 3 or JOB_ID = #{jobId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalJobDO">
+		update portal_job set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="jobName != null">
+			, JOB_NAME = #{jobName} 
+		</if>
+		<if test="jobAmount != null">
+			, JOB_AMOUNT = #{jobAmount} 
+		</if>
+		<if test="jobState != null">
+			, JOB_STATE = #{jobState} 
+		</if>
+		<if test="departmentId != null">
+			, DEPARTMENT_ID = #{departmentId} 
+		</if>
+		<if test="powerLevel != null">
+			, POWER_LEVEL = #{powerLevel}
+		</if>
+		where 1=3 or JOB_ID = #{jobId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalJobDO" resultType="com.airclub.domain.PortalJobDO">
+		select
+		JOB_ID AS jobId,
+		JOB_NAME AS jobName,
+		JOB_AMOUNT AS jobAmount,
+		JOB_STATE AS jobState,
+		DEPARTMENT_ID AS departmentId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		POWER_LEVEL AS powerLevel
+		from portal_job
+		where 1 = 3 or JOB_ID = #{jobId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_job
+		<where>
+			1 = 3 or (
+			JOB_STATE != '0XX'
+			<if test="jobName != null">
+				and JOB_NAME = #{jobName}
+			</if>
+			<if test="jobAmount != null">
+				and JOB_AMOUNT = #{jobAmount} 
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId} 
+			</if>
+			<if test="powerLevel != null">
+				and POWER_LEVEL = #{powerLevel}
+			</if>
+			<if test="jobIdList != null and jobIdList.size > 0">
+				and JOB_ID in
+				<foreach item="jobId" collection="jobIdList" separator="," open="(" close=")" index="">
+					#{jobId}
+				</foreach>
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalJobList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalJobDO">
+		select
+		JOB_ID AS jobId,
+		JOB_NAME AS jobName,
+		JOB_AMOUNT AS jobAmount,
+		JOB_STATE AS jobState,
+		DEPARTMENT_ID AS departmentId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		POWER_LEVEL AS powerLevel
+		from portal_job
+		<where>
+			1 = 3 or (
+			JOB_STATE != '0XX'
+			<if test="jobName != null">
+				and JOB_NAME = #{jobName}
+			</if>
+			<if test="jobAmount != null">
+				and JOB_AMOUNT = #{jobAmount}
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId}
+			</if>
+			<if test="powerLevel != null">
+				and POWER_LEVEL = #{powerLevel}
+			</if>
+			<if test="jobIdList != null and jobIdList.size > 0">
+				and JOB_ID in
+				<foreach item="jobId" collection="jobIdList" separator="," open="(" close=")" index="">
+					#{jobId}
+				</foreach>
+			</if>
+			<if test="departmentIdList != null and departmentIdList.size > 0">
+				and DEPARTMENT_ID in
+				<foreach item="item" collection="departmentIdList" separator="," open="(" close=")" index="">
+					#{item, jdbcType=BIGINT}
+				</foreach>
+			</if>
+			)
+		</where>
+		order by JOB_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

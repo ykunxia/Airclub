@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalTrackDetailMapper">
+
+	<parameterMap id="PortalTrackDetailDO" type="com.airclub.domain.PortalTrackDetailDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalTrackDetailDO">
+		insert into portal_track_detail(TRACK_ID, TRACK_TYPE, TRACK_FK_ID, TRACK_REMARK, OPERATOR, TRACK_STATE, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{trackId}, #{trackType}, #{trackFkId}, #{trackRemark}, #{operator}, #{trackState}, #{tenantId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalTrackDetailDO">
+		select count(1)
+		from portal_track_detail
+		where 1 = 3 or (
+			TRACK_TYPE = #{trackType} 
+			<if test="trackFkId != null">
+				and TRACK_FK_ID = #{trackFkId} 
+			</if>
+			<if test="trackRemark != null">
+				and TRACK_REMARK = #{trackRemark} 
+			</if>
+			<if test="operator != null">
+				and OPERATOR = #{operator} 
+			</if>
+			<if test="trackState != null">
+				and TRACK_STATE = #{trackState} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_track_detail set GMT_MODIFIED = NOW(), VERSION = VERSION + 1,TRACK_STATE = '0XX'  where 1 = 3 or TRACK_ID = #{trackId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalTrackDetailDO">
+		update portal_track_detail set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="trackType != null">
+			, TRACK_TYPE = #{trackType} 
+		</if>
+		<if test="trackFkId != null">
+			, TRACK_FK_ID = #{trackFkId} 
+		</if>
+		<if test="trackRemark != null">
+			, TRACK_REMARK = #{trackRemark} 
+		</if>
+		<if test="operator != null">
+			, OPERATOR = #{operator} 
+		</if>
+		<if test="trackState != null">
+			, TRACK_STATE = #{trackState} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		where 1=3 or TRACK_ID = #{trackId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalTrackDetailDO" resultType="com.airclub.domain.PortalTrackDetailDO">
+		select
+		TRACK_ID AS trackId,
+		TRACK_TYPE AS trackType,
+		TRACK_FK_ID AS trackFkId,
+		TRACK_REMARK AS trackRemark,
+		OPERATOR AS operator,
+		TRACK_STATE AS trackState,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_track_detail
+		where 1 = 3 or TRACK_ID = #{trackId} and TRACK_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_track_detail
+		<where>
+			1 = 3 or (
+			TRACK_TYPE = #{trackType}
+			and TRACK_STATE != '0XX'
+			<if test="trackFkId != null">
+				and TRACK_FK_ID = #{trackFkId} 
+			</if>
+			<if test="trackRemark != null">
+				and TRACK_REMARK = #{trackRemark} 
+			</if>
+			<if test="operator != null">
+				and OPERATOR = #{operator} 
+			</if>
+			<if test="trackState != null">
+				and TRACK_STATE = #{trackState} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalTrackDetailList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalTrackDetailDO">
+		select
+		TRACK_ID AS trackId,
+		TRACK_TYPE AS trackType,
+		TRACK_FK_ID AS trackFkId,
+		TRACK_REMARK AS trackRemark,
+		OPERATOR AS operator,
+		TRACK_STATE AS trackState,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_track_detail
+		<where>
+			1 = 3 or (
+			TRACK_TYPE = #{trackType}
+			and TRACK_STATE != '0XX'
+			<if test="trackFkId != null">
+				and TRACK_FK_ID = #{trackFkId} 
+			</if>
+			<if test="trackRemark != null">
+				and TRACK_REMARK = #{trackRemark} 
+			</if>
+			<if test="operator != null">
+				and OPERATOR = #{operator} 
+			</if>
+			<if test="trackState != null">
+				and TRACK_STATE = #{trackState} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			)
+		</where>
+		order by TRACK_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

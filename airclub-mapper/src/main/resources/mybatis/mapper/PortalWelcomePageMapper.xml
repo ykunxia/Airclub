@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalWelcomePageMapper">
+
+    <parameterMap id="PortalWelcomePageDO" type="com.airclub.domain.PortalWelcomePageDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalWelcomePageDO">
+        insert into portal_welcome_page(PAGE_ID, PAGE_NAME, PAGE_COMPONENT_NAME, PAGE_TYPE, PAGE_SORT)
+        values(#{pageId}, #{pageName}, #{pageComponentName}, #{pageType}, #{pageSort})
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalWelcomePageDO">
+        select count(1)
+        from portal_welcome_page
+        where 1 = 3 or
+            (
+            <if test="pageName !=null">
+                and PAGE_NAME= #{pageName}
+            </if>
+            )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        delete from portal_welcome_page where PAGE_ID = #{pageId}
+    </delete>
+
+<!--    <update id="update" parameterType="com.airclub.domain.PortalWelcomePageDO">-->
+<!--        update portal_welcome_page set-->
+<!--        <if test="ccConfigId != null">-->
+<!--            , CC_CONFIG_ID = #{ccConfigId}-->
+<!--        </if>-->
+<!--        <if test="auditItemId != null">-->
+<!--            , AUDIT_ITEM_ID = #{auditItemId}-->
+<!--        </if>-->
+<!--        where 1=3 or RECORD_ID = #{recordId}-->
+<!--    </update>-->
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalWelcomePageDO" resultType="com.airclub.domain.PortalWelcomePageDO">
+        select
+            a.PAGE_ID AS pageId,
+            a.PAGE_NAME AS pageName,
+            a.PAGE_COMPONENT_NAME AS pageComponentName,
+            a.PAGE_TYPE AS pageType,
+            a.PAGE_SORT AS pageSort
+        from portal_welcome_page a
+        where 1 = 3 or PAGE_ID = #{pageId}
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_welcome_page
+        <where>
+            1 = 3 or (
+            PAGE_ID = #{pageId}
+            <if test="pageName != null">
+                and PAGE_NAME = #{pageName}
+            </if>
+            <if test="pageComponentName != null">
+                and PAGE_COMPONENT_NAME = #{pageComponentName}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findPortalWelcomePageList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalWelcomePageDO">
+        select
+        a.PAGE_ID AS pageId,
+        a.PAGE_NAME AS pageName,
+        a.PAGE_COMPONENT_NAME AS pageComponentName,
+        a.PAGE_TYPE AS pageType,
+        a.PAGE_SORT AS pageSort
+        from portal_welcome_page a
+<!--        <where>-->
+<!--            1 = 3 or (-->
+<!--            <if test="pageName != null">-->
+<!--                PAGE_NAME = #{pageName}-->
+<!--            </if>-->
+<!--            <if test="pageComponentName != null">-->
+<!--                and PAGE_COMPONENT_NAME = #{pageComponentName}-->
+<!--            </if>-->
+<!--            )-->
+<!--        </where>-->
+        order by PAGE_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

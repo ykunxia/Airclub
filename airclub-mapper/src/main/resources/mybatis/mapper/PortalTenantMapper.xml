@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalTenantMapper">
+
+	<parameterMap id="PortalTenantDO" type="com.airclub.domain.PortalTenantDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalTenantDO">
+		insert into portal_tenant(TENANT_ID, TENANT_NAME, TENANT_ABBREVIATION, TENANT_CONTACT, TENANT_TEL, GMT_CREATED, GMT_MODIFIED, VERSION, EXT_ATTR, TENANT_STATE, TENANT_LOGO, TENANT_LOGIN_BACKGROUND, TENANT_STYLE_TITLE, ADJUST_FACTOR,MENU_TYPES,ORG_ID)
+		values(#{tenantId}, #{tenantName}, #{tenantAbbreviation}, #{tenantContact}, #{tenantTel}, #{gmtCreated}, NULL, 0, #{extAttr}, #{tenantState}, #{tenantLogo}, #{tenantLoginBackground}, #{tenantStyleTitle}, #{adjustFactor},#{menuTypes},#{orgId})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalTenantDO">
+		select count(1)
+		from portal_tenant
+		where 1 = 3 or (
+			TENANT_NAME = #{tenantName}
+			and TENANT_STATE != '0XX'
+			<if test="tenantContact != null">
+				and TENANT_CONTACT = #{tenantContact} 
+			</if>
+			<if test="tenantTel != null">
+				and TENANT_TEL = #{tenantTel}
+			</if>
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		UPDATE portal_tenant set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, TENANT_STATE ='0XX'  where 1 = 3 or TENANT_ID = #{tenantId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalTenantDO">
+		update portal_tenant set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="tenantName != null">
+			, TENANT_NAME = #{tenantName}
+		</if>
+		<if test="tenantAbbreviation != null">
+			, TENANT_ABBREVIATION = #{tenantAbbreviation}
+		</if>
+		<if test="tenantContact != null">
+			, TENANT_CONTACT = #{tenantContact} 
+		</if>
+		<if test="tenantTel != null">
+			, TENANT_TEL = #{tenantTel} 
+		</if>
+		<if test="extAttr != null">
+			, EXT_ATTR = #{extAttr}
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId}
+		</if>
+		<if test="adjustFactor != null">
+			, ADJUST_FACTOR = #{adjustFactor}
+		</if>
+		<if test="menuTypes != null">
+			, MENU_TYPES = #{menuTypes}
+		</if>
+		<if test="orgId != null">
+			, ORG_ID = #{orgId}
+		</if>
+		, TENANT_LOGO = #{tenantLogo}
+		, TENANT_LOGIN_BACKGROUND = #{tenantLoginBackground}
+		, TENANT_STYLE_TITLE = #{tenantStyleTitle}
+		where 1=3 or TENANT_ID = #{tenantId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalTenantDO" resultType="com.airclub.domain.PortalTenantDO">
+		select
+		a.TENANT_ID AS tenantId,
+		a.TENANT_NAME AS tenantName,
+		a.TENANT_ABBREVIATION AS tenantAbbreviation,
+		a.TENANT_CONTACT AS tenantContact,
+		a.TENANT_TEL AS tenantTel,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		a.EXT_ATTR AS extAttr,
+		a.USER_ID AS userId,
+		a.TENANT_LOGO AS tenantLogo,
+		a.TENANT_LOGIN_BACKGROUND AS tenantLoginBackground,
+		a.TENANT_STYLE_TITLE AS tenantStyleTitle,
+		a.ADJUST_FACTOR AS adjustFactor,
+		a.MENU_TYPES AS menuTypes,
+		a.ORG_ID AS orgId,
+		b.ORG_NAME AS orgName
+		from portal_tenant a
+		left join portal_organization b on b.ORG_ID = a.ORG_ID
+
+		where 1 = 3 or TENANT_ID = #{tenantId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_tenant
+		<where>
+			TENANT_STATE != '0XX'
+			<if test="tenantName != null">
+				and TENANT_NAME = #{tenantName}
+			</if>
+			<if test="tenantContact != null">
+				and TENANT_CONTACT = #{tenantContact}
+			</if>
+			<if test="tenantTel != null">
+				and TENANT_TEL = #{tenantTel}
+			</if>
+		</where>
+	</select>
+
+	<select id="findPortalTenantList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalTenantDO">
+		select
+		a.TENANT_ID AS tenantId,
+		a.TENANT_NAME AS tenantName,
+		a.TENANT_ABBREVIATION AS tenantAbbreviation,
+		a.TENANT_CONTACT AS tenantContact,
+		a.TENANT_TEL AS tenantTel,
+		a.TENANT_STATE AS tenantState,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		a.EXT_ATTR AS extAttr,
+		a.TENANT_LOGO AS tenantLogo,
+		a.TENANT_LOGIN_BACKGROUND AS tenantLoginBackground,
+		a.TENANT_STYLE_TITLE AS tenantStyleTitle,
+		a.ADJUST_FACTOR AS adjustFactor,
+		a.MENU_TYPES AS menuTypes,
+		a.ORG_ID AS orgId,
+		b.ORG_NAME AS orgName
+		from portal_tenant a
+		left join portal_organization b on b.ORG_ID = a.ORG_ID
+
+		<where>
+			a.TENANT_STATE != '0XX'
+			<if test="searchKeyWord != null">
+				and (a.TENANT_NAME like concat(concat('%', #{searchKeyWord}),'%') or a.TENANT_ABBREVIATION like concat(concat('%', #{searchKeyWord}),'%') )
+			</if>
+			<if test="tenantName != null">
+				and (a.TENANT_NAME = #{tenantName} or a.TENANT_ABBREVIATION = #{tenantName})
+			</if>
+			<if test="tenantContact != null">
+				and a.TENANT_CONTACT = #{tenantContact}
+			</if>
+			<if test="tenantTel != null">
+				and a.TENANT_TEL = #{tenantTel}
+			</if>
+			<if test="registerFlag != null">
+				and a.REGISTER_FLAG = #{registerFlag}
+			</if>
+
+			<if test="tenantAbbreviationList != null">
+				and a.TENANT_ABBREVIATION in
+				<foreach item="item" collection="tenantAbbreviationList" separator="," open="(" close=")" index="">
+					#{item, jdbcType=VARCHAR}
+				</foreach>
+			</if>
+		</where>
+		order by a.TENANT_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

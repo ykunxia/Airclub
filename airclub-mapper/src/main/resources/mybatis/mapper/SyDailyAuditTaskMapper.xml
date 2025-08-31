@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyDailyAuditTaskMapper">
+
+	<parameterMap id="SyDailyAuditTaskDO" type="com.airclub.domain.SyDailyAuditTaskDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyDailyAuditTaskDO">
+		insert into sy_daily_audit_task(TASK_ID, DAILY_ID, USER_ID, TASK_STATE, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{taskId}, #{dailyId}, #{userId}, #{taskState},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyDailyAuditTaskDO">
+		select count(1)
+		from sy_daily_audit_task
+		where 1 = 3 or (
+			DAILY_ID = #{dailyId} 
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="taskState != null">
+				and TASK_STATE = #{taskState} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		delete from sy_daily_audit_task where 1 = 3 or TASK_ID = #{taskId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyDailyAuditTaskDO">
+		update sy_daily_audit_task set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="dailyId != null">
+			, DAILY_ID = #{dailyId} 
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="taskState != null">
+			, TASK_STATE = #{taskState} 
+		</if>
+		where 1=3 or TASK_ID = #{taskId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyDailyAuditTaskDO" resultType="com.airclub.domain.SyDailyAuditTaskDO">
+		select
+		TASK_ID AS taskId,
+		DAILY_ID AS dailyId,
+		USER_ID AS userId,
+		TASK_STATE AS taskState,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from sy_daily_audit_task
+		where 1 = 3 or TASK_ID = #{taskId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_daily_audit_task A
+		left join sy_daily B on A.DAILY_ID = B.DAILY_ID
+		<where>
+			1 = 3 or (
+			A.TASK_STATE != '0XX'
+			and B.DAILY_STATE != '0XX'
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="dailyId != null">
+				and A.DAILY_ID = #{dailyId}
+			</if>
+			<!--我的待办-->
+			<if test="my_backlog != null">
+				and B.AUDIT_SCORE is null
+			</if>
+			<!--我的已办-->
+			<if test="my_done != null">
+				and B.AUDIT_SCORE is not null
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyDailyAuditTaskList" parameterType="java.util.Map" resultType="com.airclub.domain.SyDailyAuditTaskDO">
+		select
+		A.TASK_ID AS taskId,
+		A.DAILY_ID AS dailyId,
+		A.USER_ID AS userId,
+		A.TASK_STATE AS taskState,
+		A.GMT_CREATED AS gmtCreated,
+		A.GMT_MODIFIED AS gmtModified,
+		A.VERSION AS version
+		from sy_daily_audit_task A
+		left join sy_daily B on A.DAILY_ID = B.DAILY_ID
+		<where>
+			1 = 3 or (
+			A.TASK_STATE != '0XX'
+			and B.DAILY_STATE != '0XX'
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="dailyId != null">
+				and A.DAILY_ID = #{dailyId}
+			</if>
+			<if test="dailyState != null">
+				and B.DAILY_STATE = #{dailyState}
+			</if>
+			<!--我的待办-->
+			<if test="my_backlog != null">
+				and B.AUDIT_SCORE is null
+			</if>
+			<!--我的已办-->
+			<if test="my_done != null">
+				and B.AUDIT_SCORE is not null
+			</if>
+			)
+		</where>
+		order by A.TASK_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.PortalEquipmentMapper">
+
+	<parameterMap id="PortalEquipmentDO" type="com.airclub.domain.PortalEquipmentDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.PortalEquipmentDO">
+		insert into portal_equipment(EQUIPMENT_ID, EQUIPMENT_NAME, EQUIPMENT_TYPE, EQUIPMENT_STATE, EQUIPMENT_SORT, DEPARTMENT_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{equipmentId}, #{equipmentName}, #{equipmentType}, #{equipmentState}, #{equipmentSort}, #{departmentId}, #{tenantId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalEquipmentDO">
+		select count(1)
+		from portal_equipment
+		where 1 = 3 or (
+			EQUIPMENT_NAME = #{equipmentName} 
+			<if test="equipmentType != null">
+				and EQUIPMENT_TYPE = #{equipmentType} 
+			</if>
+			<if test="equipmentState != null">
+				and EQUIPMENT_STATE = #{equipmentState} 
+			</if>
+			<if test="equipmentSort != null">
+				and EQUIPMENT_SORT = #{equipmentSort} 
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update portal_equipment set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, EQUIPMENT_STATE = '0XX' where 1 = 3 or EQUIPMENT_ID = #{equipmentId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.PortalEquipmentDO">
+		update portal_equipment set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="equipmentName != null">
+			, EQUIPMENT_NAME = #{equipmentName} 
+		</if>
+		<if test="equipmentType != null">
+			, EQUIPMENT_TYPE = #{equipmentType} 
+		</if>
+		<if test="equipmentState != null">
+			, EQUIPMENT_STATE = #{equipmentState} 
+		</if>
+		<if test="equipmentSort != null">
+			, EQUIPMENT_SORT = #{equipmentSort} 
+		</if>
+		<if test="departmentId != null">
+			, DEPARTMENT_ID = #{departmentId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		where 1=3 or EQUIPMENT_ID = #{equipmentId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.PortalEquipmentDO" resultType="com.airclub.domain.PortalEquipmentDO">
+		select
+		EQUIPMENT_ID AS equipmentId,
+		EQUIPMENT_NAME AS equipmentName,
+		EQUIPMENT_TYPE AS equipmentType,
+		EQUIPMENT_STATE AS equipmentState,
+		EQUIPMENT_SORT AS equipmentSort,
+		DEPARTMENT_ID AS departmentId,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_equipment
+		where 1 = 3 or EQUIPMENT_ID = #{equipmentId} and EQUIPMENT_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from portal_equipment
+		<where>
+			1 = 3 or (
+			EQUIPMENT_STATE != '0XX'
+			<if test="equipmentName != null">
+				and EQUIPMENT_NAME = #{equipmentName}
+			</if>
+			<if test="equipmentType != null">
+				and EQUIPMENT_TYPE = #{equipmentType}
+			</if>
+			<if test="equipmentState != null and equipmentState != 'all'">
+				and EQUIPMENT_STATE = #{equipmentState}
+			</if>
+			<if test="equipmentSort != null">
+				and EQUIPMENT_SORT = #{equipmentSort}
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId}
+			</if>
+			<if test="departmentList != null">
+				and DEPARTMENT_ID in
+				<foreach item="item" collection="departmentList" separator="," open="(" close=")" index="">
+					#{item.departmentId, jdbcType=BIGINT}
+				</foreach>
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findPortalEquipmentList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalEquipmentDO">
+		select
+		EQUIPMENT_ID AS equipmentId,
+		EQUIPMENT_NAME AS equipmentName,
+		EQUIPMENT_TYPE AS equipmentType,
+		EQUIPMENT_STATE AS equipmentState,
+		EQUIPMENT_SORT AS equipmentSort,
+		DEPARTMENT_ID AS departmentId,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from portal_equipment
+		<where>
+			1 = 3 or (
+			EQUIPMENT_STATE != '0XX'
+			<if test="equipmentName != null">
+				and EQUIPMENT_NAME = #{equipmentName}
+			</if>
+			<if test="equipmentType != null">
+				and EQUIPMENT_TYPE = #{equipmentType}
+			</if>
+			<if test="equipmentState != null and equipmentState != 'all'">
+				and EQUIPMENT_STATE = #{equipmentState}
+			</if>
+			<if test="equipmentSort != null">
+				and EQUIPMENT_SORT = #{equipmentSort}
+			</if>
+			<if test="departmentId != null">
+				and DEPARTMENT_ID = #{departmentId}
+			</if>
+			<if test="departmentList != null">
+				and DEPARTMENT_ID in
+				<foreach item="item" collection="departmentList" separator="," open="(" close=")" index="">
+					#{item.departmentId, jdbcType=BIGINT}
+				</foreach>
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId}
+			</if>
+			)
+		</where>
+		order by EQUIPMENT_SORT ASC, EQUIPMENT_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

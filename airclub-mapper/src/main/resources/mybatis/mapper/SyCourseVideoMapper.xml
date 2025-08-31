@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyCourseVideoMapper">
+
+	<parameterMap id="SyCourseVideoDO" type="com.airclub.domain.SyCourseVideoDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyCourseVideoDO">
+		insert into sy_course_video(VIDEO_ID, VIDEO_TITLE, VIDEO_URL, VIDEO_IMAGE, VIDEO_SOURCE, VIDEO_STATE, VIDEO_DESC, COURSE_ID, TENANT_ID, UPLOAD_USER_ID, GMT_CREATED, GMT_MODIFIED, VERSION) 
+		values(#{videoId}, #{videoTitle}, #{videoUrl}, #{videoImage}, #{videoSource}, #{videoState}, #{videoDesc}, #{courseId}, #{tenantId}, #{uploadUserId},#{gmtCreated}, NULL, 0)
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyCourseVideoDO">
+		select count(1)
+		from sy_course_video
+		where 1 = 3 or (
+			VIDEO_TITLE = #{videoTitle} 
+			<if test="videoUrl != null">
+				and VIDEO_URL = #{videoUrl} 
+			</if>
+			<if test="videoImage != null">
+				and VIDEO_IMAGE = #{videoImage} 
+			</if>
+			<if test="videoSource != null">
+				and VIDEO_SOURCE = #{videoSource} 
+			</if>
+			<if test="videoState != null">
+				and VIDEO_STATE = #{videoState} 
+			</if>
+			<if test="videoDesc != null">
+				and VIDEO_DESC = #{videoDesc} 
+			</if>
+			<if test="courseId != null">
+				and COURSE_ID = #{courseId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="uploadUserId != null">
+				and UPLOAD_USER_ID = #{uploadUserId} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		delete from sy_course_video where 1 = 3 or VIDEO_ID = #{videoId} and VIDEO_STATE != '0XX'
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyCourseVideoDO">
+		update sy_course_video set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="videoTitle != null">
+			, VIDEO_TITLE = #{videoTitle} 
+		</if>
+		<if test="videoUrl != null">
+			, VIDEO_URL = #{videoUrl} 
+		</if>
+		<if test="videoImage != null">
+			, VIDEO_IMAGE = #{videoImage} 
+		</if>
+		<if test="videoSource != null">
+			, VIDEO_SOURCE = #{videoSource} 
+		</if>
+		<if test="videoState != null">
+			, VIDEO_STATE = #{videoState} 
+		</if>
+		<if test="videoDesc != null">
+			, VIDEO_DESC = #{videoDesc} 
+		</if>
+		<if test="courseId != null">
+			, COURSE_ID = #{courseId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="uploadUserId != null">
+			, UPLOAD_USER_ID = #{uploadUserId} 
+		</if>
+		where 1=3 or VIDEO_ID = #{videoId} and VIDEO_STATE != '0XX'
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyCourseVideoDO" resultType="com.airclub.domain.SyCourseVideoDO">
+		select
+		VIDEO_ID AS videoId,
+		VIDEO_TITLE AS videoTitle,
+		VIDEO_URL AS videoUrl,
+		VIDEO_IMAGE AS videoImage,
+		VIDEO_SOURCE AS videoSource,
+		VIDEO_STATE AS videoState,
+		VIDEO_DESC AS videoDesc,
+		COURSE_ID AS courseId,
+		TENANT_ID AS tenantId,
+		UPLOAD_USER_ID AS uploadUserId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version
+		from sy_course_video
+		where 1 = 3 or VIDEO_ID = #{videoId} and VIDEO_STATE != '0XX'
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_course_video a
+		left join sy_course b on a.COURSE_ID = b.COURSE_ID
+		<where>
+			1 = 3 or (
+			a.VIDEO_STATE != '0XX'
+			and b.COURSE_STATE != '0XX'
+			<if test="searchKeyWord != null">
+				and (upper(a.VIDEO_TITLE) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+			</if>
+			<if test="videoTitle != null">
+				and a.VIDEO_TITLE = #{videoTitle}
+			</if>
+			<if test="videoUrl != null">
+				and a.VIDEO_URL = #{videoUrl}
+			</if>
+			<if test="videoImage != null">
+				and a.VIDEO_IMAGE = #{videoImage}
+			</if>
+			<if test="videoSource != null">
+				and a.VIDEO_SOURCE = #{videoSource}
+			</if>
+			<if test="videoState != null">
+				and a.VIDEO_STATE = #{videoState}
+			</if>
+			<if test="videoDesc != null">
+				and a.VIDEO_DESC = #{videoDesc}
+			</if>
+			<if test="courseId != null">
+				and a.COURSE_ID = #{courseId}
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="uploadUserId != null">
+				and a.UPLOAD_USER_ID = #{uploadUserId}
+			</if>
+			<if test="courseLevel != null">
+				and b.COURSE_LEVEL = #{courseLevel}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyCourseVideoList" parameterType="java.util.Map" resultType="com.airclub.domain.SyCourseVideoDO">
+		select
+		a.VIDEO_ID AS videoId,
+		a.VIDEO_TITLE AS videoTitle,
+		a.VIDEO_URL AS videoUrl,
+		a.VIDEO_IMAGE AS videoImage,
+		a.VIDEO_SOURCE AS videoSource,
+		a.VIDEO_STATE AS videoState,
+		a.VIDEO_DESC AS videoDesc,
+		a.COURSE_ID AS courseId,
+		a.TENANT_ID AS tenantId,
+		a.UPLOAD_USER_ID AS uploadUserId,
+		a.GMT_CREATED AS gmtCreated,
+		a.GMT_MODIFIED AS gmtModified,
+		a.VERSION AS version,
+		b.COURSE_NAME AS courseName,
+		b.COURSE_LEVEL as courseLevel
+		from sy_course_video a
+		left join sy_course b on a.COURSE_ID = b.COURSE_ID
+		<where>
+			1 = 3 or (
+			a.VIDEO_STATE != '0XX'
+			and b.COURSE_STATE != '0XX'
+			<if test="searchKeyWord != null">
+				and (upper(a.VIDEO_TITLE) like concat(concat('%', upper(#{searchKeyWord})),'%'))
+			</if>
+			<if test="videoTitle != null">
+				and a.VIDEO_TITLE = #{videoTitle}
+			</if>
+			<if test="videoUrl != null">
+				and a.VIDEO_URL = #{videoUrl}
+			</if>
+			<if test="videoImage != null">
+				and a.VIDEO_IMAGE = #{videoImage}
+			</if>
+			<if test="videoSource != null">
+				and a.VIDEO_SOURCE = #{videoSource}
+			</if>
+			<if test="videoState != null">
+				and a.VIDEO_STATE = #{videoState}
+			</if>
+			<if test="videoDesc != null">
+				and a.VIDEO_DESC = #{videoDesc}
+			</if>
+			<if test="courseId != null">
+				and a.COURSE_ID = #{courseId}
+			</if>
+			<if test="tenantId != null">
+				and a.TENANT_ID = #{tenantId}
+			</if>
+			<if test="uploadUserId != null">
+				and a.UPLOAD_USER_ID = #{uploadUserId}
+			</if>
+			<if test="courseLevel != null">
+				and b.COURSE_LEVEL = #{courseLevel}
+			</if>
+			)
+		</where>
+		order by a.VIDEO_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>

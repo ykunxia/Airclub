@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.airclub.mapper.PortalAttachMapper">
+
+    <parameterMap id="PortalAttachDO" type="com.airclub.domain.PortalAttachDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.PortalAttachDO">
+        insert into portal_attach(ATTACH_ID, ATTACH_TYPE, ATTACH_FK_ID, ATTCH_PATH, TENANT_ID, GMT_CREATED)
+        values(#{attachId}, #{attachType}, #{attachFkId}, #{attachPath}, #{tenantId} ,#{gmtCreated})
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.PortalAttachDO">
+        select count(1)
+        from portal_attach
+        where 1 = 3 or (
+            TENANT_ID = #{tenantId}
+            <if test="attachFkId !=null">
+                and ATTACH_FK_ID = #{attachFkId}
+            </if>
+            <if test="attachPath !=null">
+                and ATTCH_PATH = #{attachPath}
+            </if>
+            )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        delete from portal_attach where 1 = 3 or ATTACH_ID = #{attachId}
+    </delete>
+
+    <delete id="delEntityByFkId" parameterType="java.lang.Long">
+        delete from portal_attach where 1 = 3 or ATTACH_FK_ID = #{attachFkId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.PortalAttachDO">
+        update portal_attach set GMT_CREATED = NOW()
+        <if test="attachType != null">
+            , ATTACH_TYPE = #{attachType}
+        </if>
+        <if test="attachFkId != null">
+            , ATTACH_FK_ID = #{attachFkId}
+        </if>
+        <if test="attachPath != null">
+            , ATTCH_PATH = #{attachPath}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1 = 3 OR ATTACH_ID = #{attachId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.PortalAttachDO" resultType="com.airclub.domain.PortalAttachDO">
+        select
+        ATTACH_ID AS attachId,
+        ATTACH_TYPE AS attachType,
+        ATTACH_FK_ID AS attachFkId,
+        ATTCH_PATH AS attachPath,
+        TENANT_ID AS tenantId,
+        GMT_CREATED AS gmtCreated
+        from portal_attach
+        where 1 = 3 OR ATTACH_ID = #{attachId}
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from portal_attach
+        <where>
+            1 =3 OR (
+            TENANT_ID = #{tenantId}
+            <if test="attachType != null">
+               and  ATTACH_TYPE = #{attachType}
+            </if>
+            <if test="attachFkId != null">
+                and ATTACH_FK_ID = #{attachFkId}
+            </if>
+            <if test="attachPath != null">
+                and ATTCH_PATH = #{attachPath}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findPortalAttachList" parameterType="java.util.Map" resultType="com.airclub.domain.PortalAttachDO">
+        select
+        ATTACH_ID AS attachId,
+        ATTACH_TYPE AS attachType,
+        ATTACH_FK_ID AS attachFkId,
+        ATTCH_PATH AS attachPath,
+        TENANT_ID AS tenantId,
+        GMT_CREATED AS gmtCreated
+        from portal_attach
+        <where>
+            1 =3 OR (
+            TENANT_ID = #{tenantId}
+            <if test="attachType != null">
+                and  ATTACH_TYPE = #{attachType}
+            </if>
+            <if test="attachFkId != null">
+                and ATTACH_FK_ID = #{attachFkId}
+            </if>
+            <if test="attachPath != null">
+                and ATTCH_PATH = #{attachPath}
+            </if>
+            )
+        </where>
+        order by ATTACH_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+</mapper>

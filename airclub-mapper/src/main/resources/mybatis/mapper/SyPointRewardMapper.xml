@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyPointRewardMapper">
+
+    <parameterMap id="SyPointRewardDO" type="com.airclub.domain.SyPointRewardDO"/>
+
+    <insert id="add" parameterType="com.airclub.domain.SyPointRewardDO">
+        insert into sy_point_reward(REWARD_ID, STAFF_ID, REWARD_POINT_VALUE, RWARD_POINT_DESC,REWARD_STATE,TENANT_ID,GMT_CREATED, GMT_MODIFIED, VERSION)
+        values(#{rewardId}, #{staffId}, #{rewardPointValue}, #{rwardPointDesc},#{rewardState},#{tenantId},#{gmtCreated}, NULL, 0)
+    </insert>
+
+    <select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyPointRewardDO">
+        select count(1)
+        from sy_point_reward
+        where 1 = 3 or (
+        REWARD_STATE != '0XX'
+        <if test="tenantId != null">
+            and TENANT_ID = #{tenantId}
+        </if>
+        )
+    </select>
+
+    <delete id="delEntity" parameterType="java.lang.Long">
+        update sy_point_reward set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, REWARD_STATE = '0XX'
+        where 1 = 3 or REWARD_ID = #{rewardId}
+    </delete>
+
+    <update id="update" parameterType="com.airclub.domain.SyPointRewardDO">
+        update sy_point_reward set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+        <if test="staffId != null">
+            , STAFF_ID = #{staffId}
+        </if>
+        <if test="rewardPointValue != null">
+            , REWARD_POINT_VALUE = #{rewardPointValue}
+        </if>
+        <if test="rwardPointDesc != null">
+            , RWARD_POINT_DESC = #{rwardPointDesc}
+        </if>
+        <if test="rewardState != null">
+            , REWARD_STATE = #{rewardState}
+        </if>
+        <if test="tenantId != null">
+            , TENANT_ID = #{tenantId}
+        </if>
+        where 1=3 or REWARD_ID = #{rewardId}
+    </update>
+
+    <select id="findEntity" parameterType="com.airclub.domain.SyPointRewardDO" resultType="com.airclub.domain.SyPointRewardDO">
+        select
+            a.REWARD_ID AS rewardId,
+            a.STAFF_ID AS staffId,
+            a.REWARD_POINT_VALUE AS rewardPointValue,
+            a.RWARD_POINT_DESC AS rwardPointDesc,
+            a.REWARD_STATE AS rewardState,
+            a.TENANT_ID AS tenantId,
+            a.GMT_CREATED AS gmtCreated,
+            a.GMT_MODIFIED AS gmtModified,
+            a.VERSION AS version,
+            b.STAFF_NAME AS staffName,
+            b.POINT_TOTAL_VALUE AS pointTotalValue,
+            c.USER_ID AS userId
+        from sy_point_reward a
+        left join portal_staff b on a.STAFF_ID = b.STAFF_ID
+        left join portal_user c on c.STAFF_ID = a.STAFF_ID
+        where 1 = 3 or REWARD_ID = #{rewardId} and REWARD_STATE != '0XX'
+    </select>
+
+    <select id="findCount" resultType="int" parameterType="java.util.Map">
+        select count(1)
+        from sy_point_reward
+        <where>
+            1 = 3 or (
+            REWARD_STATE != '0XX'
+            <if test="staffId != null">
+                and STAFF_ID = #{staffId}
+            </if>
+            <if test="rewardPointValue != null">
+                and REWARD_POINT_VALUE = #{rewardPointValue}
+            </if>
+            <if test="rwardPointDesc != null">
+                and RWARD_POINT_DESC = #{rwardPointDesc}
+            </if>
+            <if test="gmtCreated !=null">
+                and GMT_CREATED = #{gmtCreated}
+            </if>
+            )
+        </where>
+    </select>
+
+    <select id="findSyPointRewardList" parameterType="java.util.Map" resultType="com.airclub.domain.SyPointRewardDO">
+        select
+        a.REWARD_ID AS rewardId,
+        a.STAFF_ID AS staffId,
+        a.REWARD_POINT_VALUE AS rewardPointValue,
+        a.RWARD_POINT_DESC AS rwardPointDesc,
+        a.REWARD_STATE AS rewardState,
+        a.TENANT_ID AS tenantId,
+        a.GMT_CREATED AS gmtCreated,
+        a.GMT_MODIFIED AS gmtModified,
+        a.VERSION AS version,
+        b.STAFF_NAME AS staffName,
+        b.POINT_TOTAL_VALUE AS pointTotalValue
+        from sy_point_reward a
+        left join portal_staff b on a.STAFF_ID = b.STAFF_ID
+        <where>
+            1 = 3 or (
+            a.REWARD_STATE != '0XX'
+            <if test="tenantId != null">
+                and a.TENANT_ID = #{tenantId}
+            </if>
+            )
+        </where>
+        order by a.REWARD_ID desc
+        <!--分页-->
+        <if test="pageSize != null and offset != null ">
+            limit ${pageSize} offset ${offset}
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airclub.mapper.SyHarvestMapper">
+
+	<parameterMap id="SyHarvestDO" type="com.airclub.domain.SyHarvestDO"/>
+
+	<insert id="add" parameterType="com.airclub.domain.SyHarvestDO">
+		insert into sy_harvest(HARVEST_ID, HARVEST_TITLE, HARVEST_CONTENT, HARVEST_STATE, VISIBLE, USER_ID, TENANT_ID, GMT_CREATED, GMT_MODIFIED, VERSION, SCORE, SCORE_OPERATOR, SCORE_TIME) 
+		values(#{harvestId}, #{harvestTitle}, #{harvestContent}, #{harvestState}, #{visible}, #{userId}, #{tenantId},#{gmtCreated}, NULL, 0, #{score}, #{scoreOperator}, #{scoreTime})
+	</insert>
+
+	<select id="checkRepeat" resultType="int" parameterType="com.airclub.domain.SyHarvestDO">
+		select count(1)
+		from sy_harvest
+		where 1 = 3 or (
+			HARVEST_TITLE = #{harvestTitle} 
+			<if test="harvestContent != null">
+				and HARVEST_CONTENT = #{harvestContent} 
+			</if>
+			<if test="harvestState != null">
+				and HARVEST_STATE = #{harvestState} 
+			</if>
+			<if test="visible != null">
+				and VISIBLE = #{visible}
+			</if>
+			<if test="userId != null">
+				and USER_ID = #{userId} 
+			</if>
+			<if test="tenantId != null">
+				and TENANT_ID = #{tenantId} 
+			</if>
+			<if test="score != null">
+				and SCORE = #{score} 
+			</if>
+			<if test="scoreOperator != null">
+				and SCORE_OPERATOR = #{scoreOperator} 
+			</if>
+			<if test="scoreTime != null">
+				and SCORE_TIME = #{scoreTime} 
+			</if>
+			<if test="gmtCreated != null">
+				and GMT_CREATED > #{gmtCreated} 
+			</if>
+
+		)
+	</select>
+
+	<delete id="delEntity" parameterType="java.lang.Long">
+		update sy_harvest set GMT_MODIFIED = NOW(), VERSION = VERSION + 1, HARVEST_STATE = '0XX'  where 1 = 3 or HARVEST_ID = #{harvestId}
+	</delete>
+
+	<update id="update" parameterType="com.airclub.domain.SyHarvestDO">
+		update sy_harvest set GMT_MODIFIED = NOW(), VERSION = VERSION + 1
+		<if test="harvestTitle != null">
+			, HARVEST_TITLE = #{harvestTitle} 
+		</if>
+		<if test="harvestContent != null">
+			, HARVEST_CONTENT = #{harvestContent} 
+		</if>
+		<if test="harvestState != null">
+			, HARVEST_STATE = #{harvestState} 
+		</if>
+		<if test="visible != null">
+			, VISIBLE = #{visible}
+		</if>
+		<if test="userId != null">
+			, USER_ID = #{userId} 
+		</if>
+		<if test="tenantId != null">
+			, TENANT_ID = #{tenantId} 
+		</if>
+		<if test="score != null">
+			, SCORE = #{score} 
+		</if>
+		<if test="scoreOperator != null">
+			, SCORE_OPERATOR = #{scoreOperator} 
+		</if>
+		<if test="scoreTime != null">
+			, SCORE_TIME = #{scoreTime} 
+		</if>
+		where 1=3 or HARVEST_ID = #{harvestId}
+	</update>
+
+	<select id="findEntity" parameterType="com.airclub.domain.SyHarvestDO" resultType="com.airclub.domain.SyHarvestDO">
+		select
+		HARVEST_ID AS harvestId,
+		HARVEST_TITLE AS harvestTitle,
+		HARVEST_CONTENT AS harvestContent,
+		HARVEST_STATE AS harvestState,
+		VISIBLE AS visible,
+		USER_ID AS userId,
+		TENANT_ID AS tenantId,
+		GMT_CREATED AS gmtCreated,
+		GMT_MODIFIED AS gmtModified,
+		VERSION AS version,
+		SCORE AS score,
+		SCORE_OPERATOR AS scoreOperator,
+		SCORE_TIME AS scoreTime
+		from sy_harvest
+		where 1 = 3 or HARVEST_ID = #{harvestId}
+	</select>
+
+	<select id="findCount" resultType="int" parameterType="java.util.Map">
+		select count(1)
+		from sy_harvest A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		<where>
+			1 = 3 or (
+			A.HARVEST_STATE != '0XX'
+			and B.USER_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and A.GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="harvestContent != null">
+				and A.HARVEST_CONTENT = #{harvestContent}
+			</if>
+			<if test="harvestTitle != null">
+				and A.HARVEST_TITLE = #{harvestTitle}
+			</if>
+			<if test="visible != null">
+				and A.VISIBLE = #{visible}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="tenantId != null">
+				and A.TENANT_ID = #{tenantId}
+			</if>
+			<if test="score != null">
+				and A.SCORE = #{score}
+			</if>
+			<if test="scoreOperator != null">
+				and A.SCORE_OPERATOR = #{scoreOperator}
+			</if>
+			<if test="scoreTime != null">
+				and A.SCORE_TIME = #{scoreTime}
+			</if>
+			)
+		</where>
+	</select>
+
+	<select id="findSyHarvestList" parameterType="java.util.Map" resultType="com.airclub.domain.SyHarvestDO">
+		select
+		A.HARVEST_ID AS harvestId,
+		A.HARVEST_TITLE AS harvestTitle,
+		A.HARVEST_CONTENT AS harvestContent,
+		A.HARVEST_STATE AS harvestState,
+		A.VISIBLE AS visible,
+		A.USER_ID AS userId,
+		A.TENANT_ID AS tenantId,
+		A.GMT_CREATED AS gmtCreated,
+		A.GMT_MODIFIED AS gmtModified,
+		A.VERSION AS version,
+		A.SCORE AS score,
+		A.SCORE_OPERATOR AS scoreOperator,
+		A.SCORE_TIME AS scoreTime,
+		B.USER_NAME AS userName
+		from sy_harvest A
+		left join portal_user B on A.USER_ID = B.USER_ID
+		<where>
+			1 = 3 or (
+			A.HARVEST_STATE != '0XX'
+			and B.USER_STATE != '0XX'
+			<if test="qryStartTime != null">
+				and A.GMT_CREATED >= #{qryStartTime}
+			</if>
+			<if test="harvestContent != null">
+				and A.HARVEST_CONTENT = #{harvestContent}
+			</if>
+			<if test="harvestTitle != null">
+				and A.HARVEST_TITLE = #{harvestTitle}
+			</if>
+			<if test="visible != null">
+				and A.VISIBLE = #{visible}
+			</if>
+			<if test="userId != null">
+				and A.USER_ID = #{userId}
+			</if>
+			<if test="harvestState != null">
+				and A.HARVEST_STATE = #{harvestState}
+			</if>
+			<if test="departmentId != null and departmentId != 0">
+				and exists (
+				SELECT AA.USER_ID
+				FROM portal_job_user AA
+				LEFT JOIN portal_job BB ON AA.JOB_ID = BB.JOB_ID
+				LEFT JOIN portal_department CC ON BB.DEPARTMENT_ID = CC.DEPARTMENT_ID
+				WHERE AA.JOB_USER_STATE != '0XX' AND BB.JOB_STATE != '0XX' AND CC.DEPARTMENT_STATE != '0XX'
+				AND CC.DEPARTMENT_ID = #{departmentId}
+				AND A.USER_ID = AA.USER_ID
+				)
+			</if>
+			<if test="tenantId != null">
+				and A.TENANT_ID = #{tenantId}
+			</if>
+			<if test="score != null">
+				and A.SCORE = #{score}
+			</if>
+			<if test="scoreOperator != null">
+				and A.SCORE_OPERATOR = #{scoreOperator}
+			</if>
+			<if test="scoreTime != null">
+				and A.SCORE_TIME = #{scoreTime}
+			</if>
+			)
+		</where>
+		order by A.HARVEST_ID desc
+		<!--分页-->
+		<if test="pageSize != null and offset != null ">
+			limit ${pageSize} offset ${offset}
+		</if>
+	</select>
+
+</mapper>
